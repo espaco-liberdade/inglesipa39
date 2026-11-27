@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aula 39: Prática Intensiva de Tempos Presentes (Nível Intermediário) | Método IPA</title>
+
+    <!-- Fontes do Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- VARIÁVEIS E BASE --- */
+        :root {
+            --navy: #20344b;
+            --blue: #2980b9;
+            --teal: #16a085;
+            --purple: #8e44ad;
+            --amber: #d35400;
+            --crimson: #c0392b;
+            --gold-bg: #fffbeb;
+            --gold-border: #f59e0b;
+            --ink: #243140;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --bg: #edf2f7;
+            --paper: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* Travamento real de rolagem durante a escrita/desenho no celular e tablet */
+        html.drawing-locked,
+        body.drawing-locked {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: none !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+            padding: 20px 10px 120px 10px;
+        }
+
+        .container {
+            position: relative;
+            max-width: 1060px;
+            margin: 0 auto;
+            background: var(--paper);
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 24px rgba(32, 52, 75, 0.09);
+            overflow: visible;
+        }
+
+        /* --- CAMADA VETORIAL DE DESENHO (CANETA / FORMAS / CARIMBOS SOBRE O LIVRO) --- */
+        #drawLayer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 40;
+            pointer-events: none;
+            overflow: visible;
+            border-radius: 14px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #drawLayer.active-pen {
+            pointer-events: auto;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #drawLayer.active-stamp {
+            pointer-events: auto;
+            touch-action: none;
+            cursor: copy;
+        }
+
+        #drawLayer.active-eraser {
+            pointer-events: auto;
+            touch-action: none;
+            cursor: cell;
+        }
+
+        #drawLayer.hidden-strokes {
+            opacity: 0;
+        }
+
+        .stroke-highlighter {
+            mix-blend-mode: multiply;
+        }
+
+        /* --- BANNER DE BOAS-VINDAS AO MÓDULO 8 --- */
+        .module-welcome {
+            background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
+            color: #ffffff;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(192, 57, 43, 0.22);
+            page-break-inside: avoid;
+        }
+        .module-welcome h2 {
+            color: #ffffff;
+            margin: 0 0 8px 0;
+            border: none;
+            padding: 0;
+            font-size: 1.45rem;
+        }
+        .module-welcome p {
+            color: #fff5f5;
+            margin: 0;
+            font-size: 0.96rem;
+        }
+
+        /* --- TIPOGRAFIA --- */
+        h1 {
+            color: var(--navy);
+            text-align: center;
+            font-size: 1.85rem;
+            margin-bottom: 18px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--blue);
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            display: block;
+            font-size: 0.98rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        h2 {
+            color: var(--navy);
+            margin-top: 36px;
+            margin-bottom: 14px;
+            font-size: 1.45rem;
+            border-bottom: 2px solid #ebf5fb;
+            padding-bottom: 8px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            color: #1f618d;
+            font-size: 1.22rem;
+            margin-top: 28px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--blue);
+            padding-left: 12px;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            color: #c0392b;
+            font-size: 1.05rem;
+            margin: 16px 0 10px 0;
+        }
+
+        p, li { font-size: 0.98rem; margin-bottom: 10px; color: #374151; }
+        ul, ol { padding-left: 22px; margin-bottom: 14px; }
+
+        .emoji-large { font-size: 1.35rem; }
+        .emoji-small { font-size: 1.15rem; }
+
+        /* --- BARRAS DE AÇÃO (TOPO, FERRAMENTAS E RODAPÉ) --- */
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 45;
+        }
+
+        .nav-btn, .pdf-btn {
+            flex: 1;
+            min-width: 220px;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 16px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-btn:hover, .pdf-btn:hover { opacity: 0.92; }
+        .nav-btn:active, .pdf-btn:active { transform: scale(0.99); }
+        .nav-btn { background-color: var(--navy); color: #fff; }
+        .pdf-btn { background-color: var(--teal); color: #fff; }
+
+        .notes-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin: 16px 0 22px 0;
+            position: relative;
+            z-index: 45;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .notes-toolbar-status {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: auto;
+        }
+
+        .toolbar-btn {
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: var(--navy);
+            border-radius: 7px;
+            padding: 7px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+        }
+        .toolbar-btn:hover { background: #ebf5fb; border-color: var(--blue); color: var(--blue); }
+        .toolbar-btn.danger:hover { background: #fef2f2; border-color: #ef4444; color: #dc2626; }
+        .toolbar-btn.pen-cta {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: #1d4ed8;
+        }
+        .toolbar-btn.pen-cta:hover { background: #1e40af; color: #fff; }
+
+        /* --- BALÃO FLUTUANTE INTELIGENTE (ACIONA CANETA + TRAVA TELA / DESTRAVA TELA) --- */
+        .pen-fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 120;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            padding: 13px 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.42);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.15s, background 0.2s, top 0.2s, bottom 0.2s;
+            touch-action: manipulation;
+        }
+        .pen-fab:hover { transform: translateY(-2px); }
+
+        .pen-fab.is-locked-mode {
+            top: 14px;
+            bottom: auto;
+            right: 14px;
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.48);
+            border-color: #a7f3d0;
+            animation: gentlePulse 2.2s infinite;
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 6px 28px rgba(16, 185, 129, 0.78); }
+        }
+
+        /* --- PAINEL FLUTUANTE DE FERRAMENTAS (CANETA, FORMAS E CARIMBOS) --- */
+        .pen-dock {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 110;
+            background: rgba(15, 23, 42, 0.96);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            padding: 10px 12px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            width: min(97vw, 860px);
+            backdrop-filter: blur(10px);
+            touch-action: manipulation;
+        }
+        .pen-dock.open { display: flex; }
+
+        .pen-dock-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pen-mode-banner {
+            font-size: 0.78rem;
+            color: #fde68a;
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .dock-btn {
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.09);
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .dock-btn:hover { background: rgba(255,255,255,0.2); }
+        .dock-btn.active {
+            background: #2563eb;
+            border-color: #60a5fa;
+            color: #fff;
+            box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.38);
+        }
+        .dock-btn.active-hl {
+            background: #ca8a04;
+            border-color: #fde047;
+            color: #fff;
+        }
+        .dock-btn.active-shape {
+            background: #7c3aed;
+            border-color: #c4b5fd;
+            color: #fff;
+            box-shadow: 0 0 0 2px rgba(196, 181, 253, 0.35);
+        }
+        .dock-btn.active-stamp {
+            background: #0d9488;
+            border-color: #5eead4;
+            color: #fff;
+            box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.35);
+        }
+        .dock-btn.active-er {
+            background: #dc2626;
+            border-color: #fca5a5;
+            color: #fff;
+        }
+        .dock-btn.exit-btn {
+            background: #10b981;
+            border-color: #6ee7b7;
+            color: #052e16;
+        }
+        .dock-btn.exit-btn:hover { background: #34d399; }
+
+        .color-swatch {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.45);
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .color-swatch:hover { transform: scale(1.12); }
+        .color-swatch.selected {
+            border: 3px solid #fff;
+            transform: scale(1.18);
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+
+        .size-pill {
+            border: 1px solid rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.08);
+            color: #e2e8f0;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .size-pill.selected { background: #fff; color: #0f172a; }
+
+        .dock-divider {
+            width: 1px;
+            height: 22px;
+            background: rgba(255,255,255,0.2);
+            margin: 0 2px;
+        }
+
+        /* CONFIRMAÇÃO INLINE (SEM ALERT/CONFIRM) */
+        .inline-confirm {
+            display: none;
+            width: 100%;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 6px;
+            font-size: 0.88rem;
+            color: #991b1b;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .inline-confirm.show { display: flex; }
+        .confirm-yes {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.83rem;
+        }
+        .confirm-no {
+            background: #fff;
+            color: #374151;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.83rem;
+        }
+
+        .toast-banner {
+            display: none;
+            background: #e8f8f5;
+            border: 1px solid #a3e4d7;
+            color: #0e6251;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin: 10px 0;
+            text-align: center;
+            position: relative;
+            z-index: 45;
+        }
+        .toast-banner.show { display: block; }
+
+        /* --- CAIXAS DE DESTAQUE --- */
+        .theme-intro, .nota-gramatical, .nota-dica, .secao-exercicios, .extra-task {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 5px solid transparent;
+            page-break-inside: avoid;
+        }
+
+        .theme-intro { background-color: #ebf5fb; border-left-color: var(--blue); }
+        .nota-gramatical { background-color: #fef9e7; border-left-color: #f39c12; }
+        .nota-dica { background-color: #e8f8f5; border-left-color: var(--teal); }
+        .extra-task { background-color: #f5eef8; border-left-color: var(--purple); }
+        .secao-exercicios { background-color: #fff8eb; border-left-color: var(--amber); page-break-inside: auto; }
+
+        .example-word {
+            color: var(--blue);
+            font-weight: 700;
+            background: #eaf4fc;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        /* --- BARRA DE CONTROLE DOS 104 EXERCÍCIOS --- */
+        .practice-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #fed7aa;
+            border-radius: 10px;
+            padding: 11px 14px;
+            margin: 12px 0 16px 0;
+            position: relative;
+            z-index: 42;
+        }
+        .practice-score {
+            font-weight: 800;
+            color: var(--teal);
+            font-size: 0.88rem;
+            margin-left: auto;
+        }
+
+        /* --- ITENS DOS 104 EXERCÍCIOS INTERATIVOS --- */
+        .drill-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .drill-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 11px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            page-break-inside: avoid;
+            transition: border-color 0.2s;
+        }
+        .drill-item.is-correct {
+            border-color: #22c55e;
+            background: #f0fdf4;
+        }
+        .drill-item.is-wrong {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .drill-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .drill-sentence {
+            flex: 1;
+            min-width: 240px;
+            font-size: 0.96rem;
+            color: var(--navy);
+            line-height: 1.8;
+        }
+
+        .drill-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .num-badge {
+            display: inline-block;
+            background: var(--blue);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 2px 7px;
+            border-radius: 12px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
+        .drill-input {
+            border: none;
+            border-bottom: 2px solid var(--blue);
+            background: #f8fafc;
+            padding: 2px 7px;
+            margin: 0 3px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            min-width: 120px;
+            max-width: 210px;
+            border-radius: 4px 4px 0 0;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .drill-input:focus {
+            outline: none;
+            background: #eff6ff;
+            border-color: var(--teal);
+        }
+        .drill-input.correct-inp {
+            border-color: #16a34a;
+            color: #15803d;
+            background: #dcfce7;
+        }
+        .drill-input.wrong-inp {
+            border-color: #dc2626;
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .verb-hint {
+            color: #64748b;
+            font-size: 0.86rem;
+            font-style: italic;
+        }
+
+        .mini-check-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--navy);
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+        }
+        .mini-check-btn:hover { background: #e0f2fe; border-color: var(--blue); color: var(--blue); }
+
+        .mini-audio-btn {
+            border: 1px solid #b7e1dc;
+            border-radius: 6px;
+            background: #e4f3f1;
+            color: #12675e;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .mini-audio-btn:hover:not(:disabled) { background: var(--teal); color: #fff; }
+        .mini-audio-btn.locked {
+            background: #f1f5f9;
+            color: #94a3b8;
+            border-color: #e2e8f0;
+            cursor: not-allowed;
+            font-weight: 600;
+        }
+
+        .drill-feedback {
+            font-size: 0.82rem;
+            padding: 5px 9px;
+            border-radius: 6px;
+            background: #f8fafc;
+            border-left: 3px solid var(--blue);
+            color: #334155;
+            display: none;
+        }
+        .drill-feedback.show { display: block; }
+
+        /* --- BLOCO DE OBSERVAÇÕES DO ALUNO (AUTO-SAVE) --- */
+        .obs-box {
+            margin: 18px 0 28px 0;
+            background: var(--gold-bg);
+            border: 1px solid #fde68a;
+            border-left: 5px solid var(--gold-border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            page-break-inside: avoid;
+        }
+
+        .obs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .obs-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .obs-save-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #0f766e;
+            background: #ccfbf1;
+            padding: 2px 8px;
+            border-radius: 12px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .obs-save-badge.visible { opacity: 1; }
+
+        .obs-textarea {
+            width: 100%;
+            min-height: 76px;
+            resize: vertical;
+            padding: 10px 12px;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #1f2937;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.93rem;
+            line-height: 1.5;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .obs-textarea:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+        }
+
+        .obs-textarea::placeholder { color: #9ca3af; font-style: italic; }
+
+        .obs-print-mirror {
+            display: none;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 9.2pt;
+            color: #1f2937;
+            background: #ffffff;
+            border: 1px dashed #d97706;
+            border-radius: 6px;
+            padding: 8px 10px;
+            line-height: 1.45;
+        }
+
+        /* --- BOTÕES DE ÁUDIO --- */
+        .audio-btn-inline {
+            background: #eef6fc;
+            border: 1px solid #cce3f6;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.96rem;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            margin-left: 6px;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .audio-btn-inline:hover { background: var(--blue); color: #fff; }
+        .audio-btn-inline:active { transform: scale(0.9); }
+
+        .audio-btn-pill {
+            background: #ebf5fb;
+            border: 1px solid #93c5fd;
+            color: #1d4ed8;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.15s;
+        }
+        .audio-btn-pill:hover { background: var(--blue); color: #fff; }
+        .audio-btn-pill.stop { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+        /* --- BARRA DE PESQUISA --- */
+        .search-box { margin: 12px 0 14px 0; }
+        .search-input {
+            width: 100%;
+            padding: 11px 15px;
+            font-size: 0.96rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus { outline: none; border-color: var(--blue); }
+
+        /* --- TABELAS --- */
+        .table-responsive-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 14px 0 22px 0;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        th {
+            background-color: var(--navy);
+            color: white;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 13px 14px;
+            border-bottom: 1px solid #eef2f6;
+            vertical-align: top;
+            font-size: 0.94rem;
+        }
+
+        tr:nth-child(even) { background-color: #fafcfe; }
+        tr:hover { background-color: #f0f7ff; }
+
+        /* --- HISTÓRIA E QUIZ INTERATIVO --- */
+        .story-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e9d5ff;
+            margin: 14px 0 20px 0;
+        }
+
+        .story-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f3e8ff;
+        }
+
+        .quiz-container {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 14px;
+            page-break-inside: avoid;
+        }
+
+        .quiz-question { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #eee; }
+        .quiz-question:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .quiz-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            margin: 7px 0;
+            border: 2px solid #e2e8f0;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+        }
+        .quiz-btn:hover:not(:disabled) { border-color: var(--purple); background-color: #faf5ff; }
+        .quiz-btn.correct { background-color: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+        .quiz-btn.incorrect { background-color: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+        .quiz-feedback {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        /* --- GABARITO COMPLETO COM ÁUDIO --- */
+        details.gabarito {
+            margin-top: 18px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        details.gabarito summary {
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--navy);
+            padding: 13px 16px;
+            list-style: none;
+            background: #f1f5f9;
+        }
+        details.gabarito summary::after { content: " 👇"; float: right; }
+        details.gabarito[open] summary::after { content: " 👆"; }
+        .gabarito-content {
+            padding: 14px 16px;
+            border-top: 1px solid #cbd5e1;
+            background: #fff;
+            font-size: 0.88rem;
+        }
+        .answer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .answer-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .answer-card-text { min-width: 0; }
+
+        /* --- RESPONSIVIDADE MOBILE --- */
+        @media (max-width: 720px) {
+            body { padding: 10px 6px 140px 6px; }
+            .container { padding: 16px 14px; border-radius: 10px; }
+            h1 { font-size: 1.4rem; }
+            h2 { font-size: 1.25rem; }
+            h3 { font-size: 1.1rem; }
+            .drill-input { min-width: 95px; max-width: 165px; }
+            .pen-fab { bottom: 14px; right: 14px; padding: 10px 15px; font-size: 0.85rem; }
+            .pen-dock { padding: 8px 8px; gap: 6px; }
+            .dock-btn { padding: 6px 8px; font-size: 0.74rem; }
+            .answer-grid { grid-template-columns: 1fr; }
+        }
+
+        /* --- IMPRESSÃO A4 EM PDF (COM AS OBSERVAÇÕES, FORMAS E CARIMBOS!) --- */
+        @page { size: A4 portrait; margin: 10mm; }
+        @media print {
+            html, body { overflow: visible !important; background-color: #fff; padding: 0; font-size: 9pt; }
+            .container { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+            .top-actions, .notes-toolbar, .pen-fab, .pen-dock, .audio-btn-inline, .audio-btn-pill, .mini-check-btn, .mini-audio-btn, .search-box, .practice-bar, .obs-save-badge, .toast-banner {
+                display: none !important;
+            }
+            .obs-textarea { display: none !important; }
+            .obs-box.empty-note { display: none !important; }
+            .obs-box.has-note { display: block !important; background: #fffbeb !important; border: 1px solid #f59e0b !important; padding: 8px 10px; margin: 8px 0 14px 0; }
+            .obs-box.has-note .obs-print-mirror { display: block !important; }
+            .drill-item { padding: 5px 8px; border: 0; border-bottom: 1px solid #e2e8f0; border-radius: 0; }
+            .drill-sentence { font-size: 8.5pt; line-height: 1.5; }
+            .drill-input { background: transparent; border-bottom: 1px solid #475569; min-width: 75px; }
+            tr, .module-welcome, .theme-intro, .nota-dica, .extra-task, .quiz-container {
+                page-break-inside: avoid;
+            }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body>
+    <!-- BALÃO FLUTUANTE INTELIGENTE: ATIVA A CANETA (TRAVANDO A TELA) / DESTRAVA A TELA -->
+    <button id="penFab" class="pen-fab" onclick="togglePenMode()" title="Ativar ou sair do modo de desenho (trava a tela para não rolar no celular/tablet)">
+        ✏️ Caneta / Formas
+    </button>
+
+    <!-- PAINEL FLUTUANTE COMPLETO: CANETA, MARCA-TEXTO, FORMAS GEOMÉTRICAS E CARIMBOS -->
+    <div id="penDock" class="pen-dock" role="toolbar" aria-label="Ferramentas de desenho, formas e carimbos sobre a aula">
+        <div id="penModeBanner" class="pen-mode-banner">
+            🔒 Tela TRAVADA para desenhar — Sem rolagem acidental no celular/tablet! Clique em "🔓 Destravar Tela" (ou ESC) para voltar a rolar.
+        </div>
+
+        <!-- LINHA 1: ESCRITA, FORMAS GEOMÉTRICAS E CARIMBOS PRONTOS -->
+        <div class="pen-dock-row">
+            <button id="tool-pen" class="dock-btn active" onclick="setDrawTool('pen')" title="Desenho livre">✏️ Caneta</button>
+            <button id="tool-highlighter" class="dock-btn" onclick="setDrawTool('highlighter')" title="Marca-texto translúcido">🖍️ Grifar</button>
+            <span class="dock-divider"></span>
+            <button id="tool-rect" class="dock-btn" onclick="setDrawTool('rect')" title="Arraste para desenhar um retângulo">▭ Retângulo</button>
+            <button id="tool-ellipse" class="dock-btn" onclick="setDrawTool('ellipse')" title="Arraste para circular uma palavra ou frase">◯ Círculo</button>
+            <button id="tool-arrow" class="dock-btn" onclick="setDrawTool('arrow')" title="Arraste para apontar com uma seta fina">↗ Seta</button>
+            <span class="dock-divider"></span>
+            <button id="tool-stamp-question" class="dock-btn" onclick="setDrawTool('stamp-question')" title="Toque no texto para carimbar uma interrogação">❓</button>
+            <button id="tool-stamp-x" class="dock-btn" onclick="setDrawTool('stamp-x')" title="Toque no texto para carimbar um X">✖️</button>
+            <button id="tool-stamp-check" class="dock-btn" onclick="setDrawTool('stamp-check')" title="Toque no texto para carimbar um visto de correto">✔️</button>
+            <span class="dock-divider"></span>
+            <button id="tool-eraser" class="dock-btn" onclick="setDrawTool('eraser')" title="Toque ou arraste sobre qualquer desenho/forma para apagar">🧹 Borracha</button>
+        </div>
+
+        <!-- LINHA 2: CORES, ESPESSURA E AÇÕES -->
+        <div class="pen-dock-row">
+            <button class="color-swatch selected" data-color="#e11d48" style="background:#e11d48;" onclick="setDrawColor('#e11d48', this)" title="Vermelho"></button>
+            <button class="color-swatch" data-color="#2563eb" style="background:#2563eb;" onclick="setDrawColor('#2563eb', this)" title="Azul"></button>
+            <button class="color-swatch" data-color="#16a34a" style="background:#16a34a;" onclick="setDrawColor('#16a34a', this)" title="Verde"></button>
+            <button class="color-swatch" data-color="#facc15" style="background:#facc15;" onclick="setDrawColor('#facc15', this)" title="Amarelo"></button>
+            <button class="color-swatch" data-color="#9333ea" style="background:#9333ea;" onclick="setDrawColor('#9333ea', this)" title="Roxo"></button>
+            <button class="color-swatch" data-color="#1e293b" style="background:#1e293b;" onclick="setDrawColor('#1e293b', this)" title="Preto"></button>
+
+            <span class="dock-divider"></span>
+
+            <button class="size-pill" data-size="2.5" onclick="setPenSize(2.5, this)">Fina</button>
+            <button class="size-pill selected" data-size="4" onclick="setPenSize(4, this)">Média</button>
+            <button class="size-pill" data-size="7" onclick="setPenSize(7, this)">Grossa</button>
+
+            <span class="dock-divider"></span>
+
+            <button class="dock-btn" onclick="undoLastStroke()" title="Desfazer último traço ou forma">↩️ Desfazer</button>
+            <button id="toggleVisBtn" class="dock-btn" onclick="toggleDrawingsVisibility()">👁️ Ocultar</button>
+            <button class="dock-btn" onclick="showClearDrawConfirm()">🗑️ Limpar</button>
+            <button class="dock-btn exit-btn" onclick="closePenDock()">🔓 Destravar Tela</button>
+        </div>
+
+        <div id="clearDrawConfirm" class="inline-confirm" style="margin-top:2px;">
+            <span><strong>Apagar todos os desenhos e formas?</strong> Suas observações escritas e respostas serão mantidas.</span>
+            <div style="display:flex; gap:8px;">
+                <button class="confirm-yes" onclick="confirmClearDrawings()">Sim, apagar desenhos</button>
+                <button class="confirm-no" onclick="hideClearDrawConfirm()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="lessonBook">
+        <!-- CAMADA SVG TRANSPARENTE PARA DESENHO, FORMAS E CARIMBOS SOBRE O LIVRO -->
+        <svg id="drawLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+
+        <!-- BOTÕES SUPERIORES: MENU PRINCIPAL + PDF -->
+        <div class="top-actions">
+            <button class="nav-btn" onclick="location.href='https://espaco-liberdade.github.io/inglesipa/'">← Voltar ao Menu Principal</button>
+            <button class="pdf-btn" onclick="printWithNotes()">📄 Salvar como PDF (A4) com Marcações</button>
+        </div>
+
+        <!-- BOAS-VINDAS AO MÓDULO 8 -->
+        <div class="module-welcome">
+            <h2>Boas-vindas ao Módulo 8: Prática Integrada e Desafios – Rumo à Fluência! <span class="emoji-large">🚀🎯</span></h2>
+            <p>Neste módulo final, nosso foco será consolidar tudo o que você aprendeu, com muita prática integrada dos tempos verbais e estruturas mais complexas. Vamos enfrentar desafios que simulam situações reais de comunicação, preparando você para usar o inglês com mais confiança e naturalidade.</p>
+        </div>
+
+        <h1>
+            Aula 39: Prática Intensiva de Tempos Presentes (Nível Intermediário) <span class="emoji-large">🏋️‍♂️📈</span>
+            <span class="subtitle">(Intensive Practice of Present Tenses – Intermediate Level | Método IPA)</span>
+        </h1>
+
+        <div class="theme-intro">
+            <p><strong>Olá! Nesta aula, vamos mergulhar fundo nos tempos presentes para garantir que você os domine completamente.</strong> <span class="emoji-small">💪</span></p>
+            <p><strong>Foco da Aula:</strong> Revisar e praticar intensivamente o uso do <strong>Present Simple, Present Continuous, Present Perfect Simple e Present Perfect Continuous</strong> em diversos contextos, incluindo ações habituais, rotinas, fatos, situações em progresso e experiências de vida.</p>
+            <p style="margin-bottom: 0;"><strong>✏️ Livro Interativo Completo:</strong> Toque no balão <strong>✏️ Caneta / Formas</strong> para <strong>travar a tela</strong> (sem rolar no celular/tablet!) e usar caneta, marca-texto, <strong>retângulo, círculo, seta fina</strong> e carimbos prontos (<strong>❓, ✖️, ✔️</strong>). Todas as suas respostas dos <strong>104 exercícios</strong> e suas observações são salvas automaticamente!</p>
+        </div>
+
+        <!-- BARRA DE GERENCIAMENTO DAS OBSERVAÇÕES E CANETA -->
+        <div class="notes-toolbar">
+            <div class="notes-toolbar-status">
+                <span>📝</span>
+                <span id="notesSummary">Salvo automaticamente (0/4 observações · 0 marcações)</span>
+            </div>
+            <button class="toolbar-btn pen-cta" onclick="openPenDock('pen')">✏️ Caneta & Formas</button>
+            <button class="toolbar-btn" onclick="openPenDock('highlighter')">🖍️ Marca-texto</button>
+            <button class="toolbar-btn" onclick="exportNotesTxt()">💾 Exportar Notas (.txt)</button>
+            <button class="toolbar-btn danger" onclick="showClearConfirm()">🗑️ Limpar Tudo</button>
+
+            <div id="clearConfirmBox" class="inline-confirm">
+                <span><strong>Tem certeza?</strong> Isso apagará todas as suas observações escritas, respostas dos 104 exercícios e marcações da Aula 39.</span>
+                <div style="display:flex; gap:8px;">
+                    <button class="confirm-yes" onclick="confirmClearAll()">Sim, apagar tudo</button>
+                    <button class="confirm-no" onclick="hideClearConfirm()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="statusToast" class="toast-banner"></div>
+
+        <!-- ==================== SEÇÃO 1: RECAPITULAÇÃO DOS TEMPOS PRESENTES ==================== -->
+        <section id="sec-recap">
+            <h2>Esquema de Recapitulação dos Tempos Presentes <span class="emoji-small">🧭</span></h2>
+            <div class="table-responsive-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tempo Verbal</th>
+                            <th>Uso Principal</th>
+                            <th>Estrutura</th>
+                            <th>Exemplo Chave (Áudio)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Present Simple</strong></td>
+                            <td>Hábitos, rotinas, fatos, verdades universais.</td>
+                            <td>Sujeito + verbo (base) (+s/es para he/she/it)</td>
+                            <td>She <span class="example-word">works</span> in an office. <button class="audio-btn-inline" onclick="playAudio('She works in an office.')">🔊</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Present Continuous</strong></td>
+                            <td>Ações acontecendo agora; situações temporárias; planos próximos.</td>
+                            <td>Sujeito + am/is/are + verbo-ing</td>
+                            <td>He <span class="example-word">is reading</span> a book right now. <button class="audio-btn-inline" onclick="playAudio('He is reading a book right now.')">🔊</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Present Perfect Simple</strong></td>
+                            <td>Experiências de vida; ações passadas com resultado presente; ações recém-concluídas.</td>
+                            <td>Sujeito + have/has + Particípio Passado (V3)</td>
+                            <td>I <span class="example-word">have seen</span> that movie before. <button class="audio-btn-inline" onclick="playAudio('I have seen that movie before.')">🔊</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Present Perfect Continuous</strong></td>
+                            <td>Enfatizar a duração de uma ação que começou no passado e continua (ou acabou de parar).</td>
+                            <td>Sujeito + have/has + been + verbo-ing</td>
+                            <td>They <span class="example-word">have been waiting</span> for hours. <button class="audio-btn-inline" onclick="playAudio('They have been waiting for hours.')">🔊</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="obs-box empty-note" data-obs-wrapper="obs_39_1">
+                <div class="obs-header">
+                    <label class="obs-title" for="obs_39_1">📝 Minhas Observações – Recapitulação dos 4 Tempos Presentes</label>
+                    <span class="obs-save-badge" id="badge_obs_39_1">✓ Salvo no navegador</span>
+                </div>
+                <textarea id="obs_39_1" class="obs-textarea" data-section-name="Recapitulação dos Tempos Presentes" placeholder="Anote palavras-chave de cada tempo (always/every day -> Simple; right now -> Continuous; yet/already/ever -> Perfect; for/since/all morning -> Perfect Continuous)..."></textarea>
+                <div class="obs-print-mirror" id="mirror_obs_39_1"></div>
+            </div>
+        </section>
+
+        <!-- ==================== SEÇÃO 39.1: PRÁTICA INTENSIVA (TODAS AS 104 FRASES) ==================== -->
+        <section id="sec-39-1">
+            <h2>39.1 Prática Intensiva: 104 Frases para Dominar o Presente <span class="emoji-small">🏋️‍♂️</span></h2>
+            <p>Agora, vamos colocar a mão na massa com <strong>todas as 104 frases</strong> que misturam os quatro tempos verbais do presente. Digite a conjugação correta do verbo entre parênteses em cada lacuna e clique em <strong>✓ Verificar</strong> — o áudio da frase completa é liberado logo após a correção (sem entregar a resposta antes da hora)!</p>
+
+            <div class="secao-exercicios">
+                <h4 style="margin-top:0;">Exercício Interativo: Complete as Lacunas (1 a 104)</h4>
+
+                <div class="search-box">
+                    <input type="text" id="drillSearch" class="search-input" placeholder="🔍 Filtrar nas 104 frases por número ou palavra (ex: #15, London, coffee, train, baby, museum, married)..." onkeyup="filterDrills()">
+                </div>
+
+                <div class="practice-bar">
+                    <button class="toolbar-btn" onclick="checkAllDrills()">✅ Corrigir Preenchidas</button>
+                    <button class="toolbar-btn" onclick="unlockAllDrillAudios()">🔓 Liberar todos os áudios</button>
+                    <button class="toolbar-btn" onclick="toggleOnlyPending()">🔎 Mostrar só pendentes</button>
+                    <span class="practice-score" id="drillScore">Preenchidas: 0/104 · Corretas: 0</span>
+                </div>
+
+                <div id="drillContainer" class="drill-list"></div>
+
+                <details class="gabarito" id="fullKeyDetails">
+                    <summary>📖 Ver Gabarito Completo das 104 Frases com Áudio 🔊</summary>
+                    <div class="gabarito-content">
+                        <p style="margin-bottom:8px;">Clique no botão <strong>🔊</strong> em qualquer item para ouvir a pronúncia da frase completa correta em inglês:</p>
+                        <div id="fullAnswerGrid" class="answer-grid"></div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="obs-box empty-note" data-obs-wrapper="obs_39_2">
+                <div class="obs-header">
+                    <label class="obs-title" for="obs_39_2">📝 Minhas Observações – Seção 39.1 (Prática das 104 Frases)</label>
+                    <span class="obs-save-badge" id="badge_obs_39_2">✓ Salvo no navegador</span>
+                </div>
+                <textarea id="obs_39_2" class="obs-textarea" data-section-name="39.1 Prática Intensiva (104 Frases)" placeholder="Anote os números das frases que você errou ou teve dúvida para revisar depois (ex: verbos de estado como know, belong, seem, understand)..."></textarea>
+                <div class="obs-print-mirror" id="mirror_obs_39_2"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAREFA EXTRA + QUIZ INTERATIVO ==================== -->
+        <section id="sec-39-2" class="extra-task">
+            <h3 style="margin-top:0; border-left-color: var(--purple); color: #6c3483;">39.2 Tarefa Extra: Leitura, Áudio e Quiz Interativo <span class="emoji-small">✍️🎧</span></h3>
+            <p>Leia e escute o texto abaixo sobre um profissional chamado Alex. Observe como os quatro tempos presentes trabalham juntos para descrever suas rotinas, projetos atuais e experiência de carreira. Depois, tente traduzir o texto na sua caixa de observações!</p>
+
+            <div class="story-card">
+                <div class="story-header">
+                    <strong style="color: #6c3483;">📖 Story: Alex's Career and Current Project</strong>
+                    <button id="storyAudioBtn" class="audio-btn-pill" onclick="toggleStoryAudio()">🔊 Ouvir Texto Completo</button>
+                </div>
+                <p>Alex <span class="example-word">works</span> as a software developer for a large tech company. He generally <span class="example-word">starts</span> his day at 9 AM. His main responsibility <span class="example-word">involves</span> writing and debugging code. He <span class="example-word">finds</span> his job very challenging but also rewarding.</p>
+                <p>At the moment, he <span class="example-word">is working</span> on a very important project. The team <span class="example-word">is developing</span> a new mobile application. This week is particularly busy because they <span class="example-word">are preparing</span> for the initial launch. He <span class="example-word">is not taking</span> many breaks these days because the deadline is approaching.</p>
+                <p>Alex is an experienced developer. He <span class="example-word">has worked</span> in the tech industry for over ten years. He <span class="example-word">has managed</span> several successful projects in his career. He <span class="example-word">has never missed</span> a deadline, which is something he is very proud of. Just this morning, he <span class="example-word">has fixed</span> a critical bug that was causing problems.</p>
+                <p>The current project is quite demanding. Alex and his team <span class="example-word">have been working</span> on this application for over six months now. He <span class="example-word">has been collaborating</span> closely with the design team to ensure the user interface is intuitive. Lately, he <span class="example-word">has been feeling</span> a bit tired because he <span class="example-word">has been putting in</span> a lot of extra hours.</p>
+                <p style="margin-bottom:0;">He knows that the hard work will be worth it. The company <span class="example-word">depends</span> on this launch. <span class="example-word">Have you ever worked</span> on such a high-pressure project? Alex believes that communication is key. He always <span class="example-word">makes</span> sure everyone on his team <span class="example-word">understands</span> the goals. While he <span class="example-word">is focusing</span> on the technical details, his manager <span class="example-word">is handling</span> the marketing strategy. They both believe the new app will be a great success.</p>
+            </div>
+
+            <div class="quiz-container">
+                <div class="quiz-question">
+                    <p><strong>Quiz 1 (Compreensão do Texto):</strong> Which statement is true based on the text?</p>
+                    <button class="quiz-btn" onclick="checkQuiz(this, false, 'q1', 'Incorreto! O texto diz que Alex é um desenvolvedor experiente com mais de dez anos na indústria de tecnologia.')">a) Alex is a junior developer who has just started his career.</button>
+                    <button class="quiz-btn" onclick="checkQuiz(this, false, 'q1', 'Incorreto! Eles estão super ocupados se preparando para o lançamento inicial, sem tirar muitas pausas.')">b) The team is currently on a break because the project is finished.</button>
+                    <button class="quiz-btn" onclick="checkQuiz(this, true, 'q1', 'Perfeito! O terceiro parágrafo afirma: &ldquo;He has worked in the tech industry for over ten years. He has managed several successful projects in his career.&rdquo;')">c) Alex has a long history in the tech industry and has managed projects before.</button>
+                    <button class="quiz-btn" onclick="checkQuiz(this, false, 'q1', 'Incorreto! O texto diz que eles estão trabalhando nesse aplicativo há mais de seis meses (&ldquo;for over six months now&rdquo;).')">d) The project Alex is working on has been going on for only a few weeks.</button>
+                    <button class="quiz-btn" onclick="checkQuiz(this, false, 'q1', 'Incorreto! Quem cuida da estratégia de marketing é o gerente dele (&ldquo;his manager is handling the marketing strategy&rdquo;).')">e) Alex usually works on marketing, but this week he is focusing on coding.</button>
+                    <div id="feedback-q1" class="quiz-feedback"></div>
+                </div>
+
+                <div class="quiz-question">
+                    <p><strong>Quiz 2 (Verbos de Estado vs. Ação):</strong> Por que na frase #98 dizemos <em>"I <strong>have known</strong> him for a very long time"</em> em vez de <em>"I have been knowing him"</em>?</p>
+                    <button class="quiz-btn" onclick="checkQuiz(this, false, 'q2', 'Incorreto! O Present Perfect Simple também pode ser usado com &ldquo;for&rdquo; e &ldquo;since&rdquo;, especialmente com verbos de estado.')">a) Porque "for a very long time" proíbe tempos contínuos.</button>
+                    <button class="quiz-btn" onclick="checkQuiz(this, true, 'q2', 'Exato! Verbos de estado (stative verbs) como know, belong, understand, prefer e want normalmente NÃO são usados na forma contínua (-ing)!')">b) Porque "know" é um verbo de estado (stative verb) e não costuma ser usado na forma contínua (-ing).</button>
+                    <button class="quiz-btn" onclick="checkQuiz(this, false, 'q2', 'Incorreto! &ldquo;Know&rdquo; possui o particípio irregular &ldquo;known&rdquo;.')">c) Porque "know" não existe no gerúndio.</button>
+                    <div id="feedback-q2" class="quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div class="obs-box empty-note" data-obs-wrapper="obs_39_3" style="margin-bottom:0;">
+                <div class="obs-header">
+                    <label class="obs-title" for="obs_39_3">📝 Minhas Observações – Tarefa Extra (Tradução do Texto e Anotações)</label>
+                    <span class="obs-save-badge" id="badge_obs_39_3">✓ Salvo no navegador</span>
+                </div>
+                <textarea id="obs_39_3" class="obs-textarea" data-section-name="Tarefa Extra (Tradução)" placeholder="Escreva aqui sua tradução do texto sobre o Alex ou anote termos úteis de tecnologia e trabalho (debugging, deadline, put in extra hours)..."></textarea>
+                <div class="obs-print-mirror" id="mirror_obs_39_3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== CONCLUSÃO ==================== -->
+        <section id="conclusao">
+            <h3>Conclusão da Aula 39 <span class="emoji-small">🥳</span></h3>
+            <div class="nota-dica">
+                <p><strong>Parabéns por completar esta aula intensiva de prática dos tempos presentes!</strong> Revisar e aplicar o <strong>Present Simple, Present Continuous, Present Perfect Simple e Present Perfect Continuous</strong> em mais de 100 contextos diferentes é fundamental para construir uma base sólida e fluente no inglês.</p>
+                <p>Continue praticando e não tenha medo de cometer erros – eles fazem parte do aprendizado!</p>
+                <p style="margin-bottom:0;">Na <strong>Aula 40: "Prática Intensiva de Tempos Passados (Nível Intermediário)"</strong>, vamos fazer uma revisão e prática similar, mas focando nos tempos passados. Até lá!</p>
+            </div>
+
+            <div class="obs-box empty-note" data-obs-wrapper="obs_final">
+                <div class="obs-header">
+                    <label class="obs-title" for="obs_final">📝 Observações Gerais e Resumo Pessoal da Aula 39</label>
+                    <span class="obs-save-badge" id="badge_obs_final">✓ Salvo no navegador</span>
+                </div>
+                <textarea id="obs_final" class="obs-textarea" data-section-name="Resumo Geral da Aula 39" placeholder="Espaço livre para seu resumo final da Aula 39, sua pontuação nas 104 frases ou metas de revisão..."></textarea>
+                <div class="obs-print-mirror" id="mirror_obs_final"></div>
+            </div>
+        </section>
+
+        <!-- BOTÕES INFERIORES: MENU PRINCIPAL + PDF -->
+        <div class="top-actions" style="margin-top: 26px;">
+            <button class="nav-btn" onclick="location.href='https://espaco-liberdade.github.io/inglesipa/'">← Voltar ao Menu Principal</button>
+            <button class="pdf-btn" onclick="printWithNotes()">📄 Salvar como PDF (A4) com Marcações</button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BASE INTEGRAL DAS 104 FRASES DA AULA 39 (ZERO SUPRESSÃO!)
+        // =========================================================================
+        // Cada item: { tpl: texto com {{0}}, {{1}}..., answers: [ [opções aceitas p/ lacuna 0], ... ], displayAns: "texto do gabarito", full: "frase completa p/ áudio" }
+        const drills = [
+            { tpl: "She normally {{0}} (find) her work easy, but right now she {{1}} (deal) with a difficult client.", answers: [["finds"], ["is dealing", "'s dealing"]], displayAns: "finds / is dealing", full: "She normally finds her work easy, but right now she is dealing with a difficult client." },
+            { tpl: "Look! The cat {{0}} (try) to catch that bird.", answers: [["is trying", "'s trying"]], displayAns: "is trying", full: "Look! The cat is trying to catch that bird." },
+            { tpl: "I usually {{0}} (get up) at 7 AM, but this week I {{1}} (get up) earlier to study.", answers: [["get up"], ["am getting up", "'m getting up"]], displayAns: "get up / am getting up", full: "I usually get up at 7 AM, but this week I am getting up earlier to study." },
+            { tpl: "They {{0}} (not / visit) their grandparents yet this month.", answers: [["haven't visited", "have not visited"]], displayAns: "haven't visited", full: "They haven't visited their grandparents yet this month." },
+            { tpl: "He {{0}} (play) soccer since he was a child.", answers: [["has been playing", "'s been playing", "has played", "'s played"]], displayAns: "has been playing / has played", full: "He has been playing soccer since he was a child." },
+            { tpl: "We {{0}} (wait) for this moment for a long time!", answers: [["have been waiting", "'ve been waiting"]], displayAns: "have been waiting", full: "We have been waiting for this moment for a long time!" },
+            { tpl: "Water {{0}} (freeze) at 0 degrees Celsius.", answers: [["freezes"]], displayAns: "freezes", full: "Water freezes at zero degrees Celsius." },
+            { tpl: "\"Where is Sarah?\" \"She {{0}} (talk) on the phone.\"", answers: [["is talking", "'s talking"]], displayAns: "is talking", full: "Where is Sarah? She is talking on the phone." },
+            { tpl: "My brother {{0}} (live) in London for the past three years.", answers: [["has been living", "'s been living", "has lived", "'s lived"]], displayAns: "has been living / has lived", full: "My brother has been living in London for the past three years." },
+            { tpl: "How long {{0}} you {{1}} (work) on this project?", answers: [["have"], ["been working", "worked"]], displayAns: "have ... been working", full: "How long have you been working on this project?" },
+            { tpl: "I {{0}} (already / tell) you the answer.", answers: [["have already told", "'ve already told"]], displayAns: "have already told", full: "I have already told you the answer." },
+            { tpl: "She {{0}} (not / usually / drink) coffee, but she {{1}} (have) one now.", answers: [["doesn't usually drink", "does not usually drink"], ["is having", "'s having"]], displayAns: "doesn't usually drink / is having", full: "She doesn't usually drink coffee, but she is having one now." },
+            { tpl: "The Earth {{0}} (revolve) around the Sun.", answers: [["revolves"]], displayAns: "revolves", full: "The Earth revolves around the Sun." },
+            { tpl: "His eyes are red because he {{0}} (cry).", answers: [["has been crying", "'s been crying"]], displayAns: "has been crying", full: "His eyes are red because he has been crying." },
+            { tpl: "They {{0}} (build) that bridge for months, but they {{1}} (not / finish) it yet.", answers: [["have been building", "'ve been building"], ["haven't finished", "have not finished"]], displayAns: "have been building / haven't finished", full: "They have been building that bridge for months, but they haven't finished it yet." },
+            { tpl: "What book {{0}} you {{1}} (read) at the moment?", answers: [["are"], ["reading"]], displayAns: "are ... reading", full: "What book are you reading at the moment?" },
+            { tpl: "I {{0}} (never / be) to Japan.", answers: [["have never been", "'ve never been"]], displayAns: "have never been", full: "I have never been to Japan." },
+            { tpl: "She {{0}} (complain) about the noise all morning!", answers: [["has been complaining", "'s been complaining"]], displayAns: "has been complaining", full: "She has been complaining about the noise all morning!" },
+            { tpl: "We {{0}} (not / make) any plans for the weekend so far.", answers: [["haven't made", "have not made"]], displayAns: "haven't made", full: "We haven't made any plans for the weekend so far." },
+            { tpl: "It {{0}} (snow) heavily since yesterday.", answers: [["has been snowing", "'s been snowing"]], displayAns: "has been snowing", full: "It has been snowing heavily since yesterday." },
+            { tpl: "My sister always {{0}} (take) photos when she travels.", answers: [["takes"]], displayAns: "takes", full: "My sister always takes photos when she travels." },
+            { tpl: "Be quiet! The baby {{0}} (sleep).", answers: [["is sleeping", "'s sleeping"]], displayAns: "is sleeping", full: "Be quiet! The baby is sleeping." },
+            { tpl: "I {{0}} (study) English for five years.", answers: [["have been studying", "'ve been studying", "have studied", "'ve studied"]], displayAns: "have been studying / have studied", full: "I have been studying English for five years." },
+            { tpl: "How many exams {{0}} you {{1}} (take) this semester?", answers: [["have"], ["taken"]], displayAns: "have ... taken", full: "How many exams have you taken this semester?" },
+            { tpl: "This is the best pizza I {{0}} (ever / eat).", answers: [["have ever eaten", "'ve ever eaten"]], displayAns: "have ever eaten", full: "This is the best pizza I have ever eaten." },
+            { tpl: "He {{0}} (not / feel) well, so he {{1}} (rest) now.", answers: [["doesn't feel", "does not feel", "isn't feeling", "is not feeling"], ["is resting", "'s resting"]], displayAns: "doesn't feel / isn't feeling ; is resting", full: "He isn't feeling well, so he is resting now." },
+            { tpl: "They {{0}} (just / announce) the winner.", answers: [["have just announced", "'ve just announced"]], displayAns: "have just announced", full: "They have just announced the winner." },
+            { tpl: "This old house {{0}} (belong) to my family for generations.", answers: [["has belonged", "'s belonged"]], displayAns: "has belonged", full: "This old house has belonged to my family for generations." },
+            { tpl: "The train {{0}} (leave) at 8 PM tonight.", answers: [["leaves", "is leaving", "'s leaving"]], displayAns: "leaves / is leaving", full: "The train leaves at 8 PM tonight." },
+            { tpl: "We {{0}} (know) each other since high school.", answers: [["have known", "'ve known"]], displayAns: "have known", full: "We have known each other since high school." },
+            { tpl: "Currently, the company {{0}} (expand) its operations overseas.", answers: [["is expanding", "'s expanding", "is currently expanding"]], displayAns: "is expanding (is currently expanding)", full: "Currently, the company is expanding its operations overseas." },
+            { tpl: "Why {{0}} you always {{1}} (interrupt) me when I'm speaking?", answers: [["are"], ["interrupting"]], displayAns: "are ... interrupting", full: "Why are you always interrupting me when I'm speaking?" },
+            { tpl: "He {{0}} (not call) me back yet.", answers: [["hasn't called", "has not called"]], displayAns: "hasn't called", full: "He hasn't called me back yet." },
+            { tpl: "{{0}} you ever {{1}} (consider) a career in medicine?", answers: [["have"], ["considered"]], displayAns: "Have ... considered", full: "Have you ever considered a career in medicine?" },
+            { tpl: "The children {{0}} (watch) cartoons for two hours.", answers: [["have been watching", "'ve been watching"]], displayAns: "have been watching", full: "The children have been watching cartoons for two hours." },
+            { tpl: "I {{0}} (think) you are making a mistake right now.", answers: [["think"]], displayAns: "think", full: "I think you are making a mistake right now." },
+            { tpl: "She {{0}} (just / finish) her presentation.", answers: [["has just finished", "'s just finished"]], displayAns: "has just finished", full: "She has just finished her presentation." },
+            { tpl: "The professor {{0}} (explain) this topic for the last 30 minutes.", answers: [["has been explaining", "'s been explaining"]], displayAns: "has been explaining", full: "The professor has been explaining this topic for the last 30 minutes." },
+            { tpl: "My parents {{0}} (travel) to Italy next month.", answers: [["are traveling", "'re traveling", "are travelling", "are going to travel"]], displayAns: "are traveling / are going to travel", full: "My parents are traveling to Italy next month." },
+            { tpl: "The sun {{0}} (rise) in the east.", answers: [["rises"]], displayAns: "rises", full: "The sun rises in the east." },
+            { tpl: "What {{0}} you {{1}} (do) with my keys? I can't find them.", answers: [["have"], ["done"]], displayAns: "have ... done", full: "What have you done with my keys? I can't find them." },
+            { tpl: "He {{0}} (lose) his wallet. He can't pay for lunch now.", answers: [["has lost", "'s lost"]], displayAns: "has lost", full: "He has lost his wallet. He can't pay for lunch now." },
+            { tpl: "I {{0}} (not / see) her since we graduated.", answers: [["haven't seen", "have not seen"]], displayAns: "haven't seen", full: "I haven't seen her since we graduated." },
+            { tpl: "The chefs {{0}} (prepare) the meal in the kitchen as we speak.", answers: [["are preparing", "'re preparing"]], displayAns: "are preparing", full: "The chefs are preparing the meal in the kitchen as we speak." },
+            { tpl: "This soup {{0}} (taste) delicious.", answers: [["tastes"]], displayAns: "tastes", full: "This soup tastes delicious." },
+            { tpl: "She {{0}} (run) three marathons in her life.", answers: [["has run", "'s run"]], displayAns: "has run", full: "She has run three marathons in her life." },
+            { tpl: "Look at the mess! What {{0}} you {{1}} (do)?", answers: [["have"], ["been doing", "done"]], displayAns: "have ... been doing", full: "Look at the mess! What have you been doing?" },
+            { tpl: "He {{0}} (write) three books and he is working on another one.", answers: [["has written", "'s written"]], displayAns: "has written", full: "He has written three books and he is working on another one." },
+            { tpl: "My team {{0}} (meet) every Monday to discuss progress.", answers: [["meets"]], displayAns: "meets", full: "My team meets every Monday to discuss progress." },
+            { tpl: "The phone {{0}} (ring) for a minute now. Will someone answer it?", answers: [["has been ringing", "'s been ringing"]], displayAns: "has been ringing", full: "The phone has been ringing for a minute now. Will someone answer it?" },
+            { tpl: "I {{0}} (not / understand) what this word means.", answers: [["don't understand", "do not understand"]], displayAns: "don't understand", full: "I don't understand what this word means." },
+            { tpl: "{{0}} you {{1}} (wait) long?", answers: [["have"], ["been waiting"]], displayAns: "Have ... been waiting", full: "Have you been waiting long?" },
+            { tpl: "The kids are tired because they {{0}} (play) outside all afternoon.", answers: [["have been playing", "'ve been playing"]], displayAns: "have been playing", full: "The kids are tired because they have been playing outside all afternoon." },
+            { tpl: "He {{0}} (check) his emails at the moment.", answers: [["is checking", "'s checking"]], displayAns: "is checking", full: "He is checking his emails at the moment." },
+            { tpl: "I {{0}} (have) this car for six years.", answers: [["have had", "'ve had"]], displayAns: "have had", full: "I have had this car for six years." },
+            { tpl: "The company's stock price {{0}} (fall) recently.", answers: [["has been falling", "'s been falling", "has fallen", "'s fallen"]], displayAns: "has been falling / has fallen", full: "The company's stock price has been falling recently." },
+            { tpl: "He {{0}} (always / borrow) money from me. It's annoying!", answers: [["is always borrowing", "'s always borrowing"]], displayAns: "is always borrowing", full: "He is always borrowing money from me. It's annoying!" },
+            { tpl: "I {{0}} (not / finish) my homework yet.", answers: [["haven't finished", "have not finished"]], displayAns: "haven't finished", full: "I haven't finished my homework yet." },
+            { tpl: "She {{0}} (be) a teacher for over twenty years.", answers: [["has been", "'s been"]], displayAns: "has been", full: "She has been a teacher for over twenty years." },
+            { tpl: "It {{0}} (get) dark. We should go home.", answers: [["is getting", "'s getting"]], displayAns: "is getting", full: "It is getting dark. We should go home." },
+            { tpl: "My father {{0}} (work) in the garden right now.", answers: [["is working", "'s working"]], displayAns: "is working", full: "My father is working in the garden right now." },
+            { tpl: "How many times {{0}} you {{1}} (visit) this museum?", answers: [["have"], ["visited"]], displayAns: "have ... visited", full: "How many times have you visited this museum?" },
+            { tpl: "This is the first time I {{0}} (try) this kind of food.", answers: [["have ever tried", "'ve ever tried", "have tried", "'ve tried"]], displayAns: "have ever tried / have tried", full: "This is the first time I have ever tried this kind of food." },
+            { tpl: "The dog {{0}} (bark) since the postman arrived.", answers: [["has been barking", "'s been barking"]], displayAns: "has been barking", full: "The dog has been barking since the postman arrived." },
+            { tpl: "He {{0}} (not / seem) very happy at the moment.", answers: [["doesn't seem", "does not seem"]], displayAns: "doesn't seem", full: "He doesn't seem very happy at the moment." },
+            { tpl: "Why {{0}} the baby {{1}} (cry)? Is he hungry?", answers: [["is"], ["crying"]], displayAns: "is ... crying", full: "Why is the baby crying? Is he hungry?" },
+            { tpl: "I {{0}} (paint) the living room all week, and I'm still not finished.", answers: [["have been painting", "'ve been painting"]], displayAns: "have been painting", full: "I have been painting the living room all week, and I'm still not finished." },
+            { tpl: "She {{0}} (prefer) tea to coffee.", answers: [["prefers"]], displayAns: "prefers", full: "She prefers tea to coffee." },
+            { tpl: "We {{0}} (just / hear) the news.", answers: [["have just heard", "'ve just heard"]], displayAns: "have just heard", full: "We have just heard the news." },
+            { tpl: "What {{0}} (happen) outside? I hear a lot of noise.", answers: [["is happening", "'s happening"]], displayAns: "is happening", full: "What is happening outside? I hear a lot of noise." },
+            { tpl: "I {{0}} (think) about changing my job lately.", answers: [["have been thinking", "'ve been thinking"]], displayAns: "have been thinking", full: "I have been thinking about changing my job lately." },
+            { tpl: "He {{0}} (read) the same book for a month.", answers: [["has been reading", "'s been reading"]], displayAns: "has been reading", full: "He has been reading the same book for a month." },
+            { tpl: "This bag {{0}} (not / belong) to me.", answers: [["doesn't belong", "does not belong"]], displayAns: "doesn't belong", full: "This bag doesn't belong to me." },
+            { tpl: "The economic situation {{0}} (improve) slowly.", answers: [["is improving", "'s improving", "has been improving", "'s been improving"]], displayAns: "is improving / has been improving", full: "The economic situation is improving slowly." },
+            { tpl: "She {{0}} (not / speak) to him since their argument.", answers: [["hasn't spoken", "has not spoken"]], displayAns: "hasn't spoken", full: "She hasn't spoken to him since their argument." },
+            { tpl: "I can't talk now, I {{0}} (drive).", answers: [["am driving", "'m driving"]], displayAns: "am driving", full: "I can't talk now, I am driving." },
+            { tpl: "He {{0}} (visit) his family every Christmas.", answers: [["visits"]], displayAns: "visits", full: "He visits his family every Christmas." },
+            { tpl: "The team {{0}} (train) really hard for the upcoming championship.", answers: [["are training", "have been training", "is training", "has been training"]], displayAns: "are training / have been training", full: "The team have been training really hard for the upcoming championship." },
+            { tpl: "It {{0}} (rain) a lot in this part of the country.", answers: [["rains"]], displayAns: "rains", full: "It rains a lot in this part of the country." },
+            { tpl: "Someone {{0}} (eat) my sandwich! Half of it is gone.", answers: [["has eaten", "'s eaten", "has been eating"]], displayAns: "has eaten", full: "Someone has eaten my sandwich! Half of it is gone." },
+            { tpl: "I {{0}} (live) here since I was born.", answers: [["have lived", "'ve lived", "have been living", "'ve been living"]], displayAns: "have lived / have been living", full: "I have lived here since I was born." },
+            { tpl: "What {{0}} you {{1}} (usually / do) on weekends?", answers: [["do"], ["usually do"]], displayAns: "do ... usually do", full: "What do you usually do on weekends?" },
+            { tpl: "The company {{0}} (grow) rapidly since it was founded.", answers: [["has been growing", "'s been growing", "has grown", "'s grown"]], displayAns: "has been growing / has grown", full: "The company has been growing rapidly since it was founded." },
+            { tpl: "He {{0}} (talk) to his boss right now.", answers: [["is talking", "'s talking"]], displayAns: "is talking", full: "He is talking to his boss right now." },
+            { tpl: "{{0}} you {{1}} (ever / ride) a horse?", answers: [["have"], ["ever ridden"]], displayAns: "Have ... ever ridden", full: "Have you ever ridden a horse?" },
+            { tpl: "I {{0}} (feel) much better since I started exercising.", answers: [["have been feeling", "'ve been feeling", "have felt", "'ve felt"]], displayAns: "have been feeling / have felt", full: "I have been feeling much better since I started exercising." },
+            { tpl: "The artists {{0}} (prepare) for the exhibition for months.", answers: [["have been preparing", "'ve been preparing"]], displayAns: "have been preparing", full: "The artists have been preparing for the exhibition for months." },
+            { tpl: "This film {{0}} (begin) at 7 PM.", answers: [["begins", "starts"]], displayAns: "begins / starts", full: "This film begins at 7 PM." },
+            { tpl: "She {{0}} (not / want) to go out tonight.", answers: [["doesn't want", "does not want"]], displayAns: "doesn't want", full: "She doesn't want to go out tonight." },
+            { tpl: "Look at the sky! It {{0}} (go) to rain.", answers: [["is going", "'s going"]], displayAns: "is going", full: "Look at the sky! It is going to rain." },
+            { tpl: "My friends {{0}} (wait) for me at the cafe.", answers: [["are waiting", "'re waiting"]], displayAns: "are waiting", full: "My friends are waiting for me at the cafe." },
+            { tpl: "He {{0}} (never / fail) an exam in his life.", answers: [["has never failed", "'s never failed"]], displayAns: "has never failed", full: "He has never failed an exam in his life." },
+            { tpl: "I {{0}} (not / see) my keys anywhere.", answers: [["haven't seen", "have not seen"]], displayAns: "haven't seen", full: "I haven't seen my keys anywhere." },
+            { tpl: "They {{0}} (discuss) the same issue for over an hour.", answers: [["have been discussing", "'ve been discussing"]], displayAns: "have been discussing", full: "They have been discussing the same issue for over an hour." },
+            { tpl: "This music {{0}} (sound) familiar.", answers: [["sounds"]], displayAns: "sounds", full: "This music sounds familiar." },
+            { tpl: "What {{0}} that word {{1}} (mean)?", answers: [["does"], ["mean"]], displayAns: "does ... mean", full: "What does that word mean?" },
+            { tpl: "She {{0}} (get) more and more impatient.", answers: [["is getting", "'s getting"]], displayAns: "is getting", full: "She is getting more and more impatient." },
+            { tpl: "I {{0}} (know) him for a very long time.", answers: [["have known", "'ve known"]], displayAns: "have known", full: "I have known him for a very long time." },
+            { tpl: "He {{0}} (not / feel) well all week.", answers: [["hasn't been feeling", "has not been feeling", "hasn't felt", "has not felt"]], displayAns: "hasn't been feeling", full: "He hasn't been feeling well all week." },
+            { tpl: "The students {{0}} (work) quietly on their assignments.", answers: [["are working", "'re working"]], displayAns: "are working", full: "The students are working quietly on their assignments." },
+            { tpl: "I {{0}} (just / receive) an email from the client.", answers: [["have just received", "'ve just received"]], displayAns: "have just received", full: "I have just received an email from the client." },
+            { tpl: "She {{0}} (always / lose) her keys.", answers: [["is always losing", "'s always losing"]], displayAns: "is always losing", full: "She is always losing her keys." },
+            { tpl: "How long {{0}} they {{1}} (be) married?", answers: [["have"], ["been"]], displayAns: "have ... been", full: "How long have they been married?" },
+            { tpl: "We {{0}} (think) of moving to a new city.", answers: [["are thinking", "'re thinking"]], displayAns: "are thinking", full: "We are thinking of moving to a new city." }
+        ];
+
+        const fullStoryText = `Alex works as a software developer for a large tech company. He generally starts his day at 9 AM. His main responsibility involves writing and debugging code. He finds his job very challenging but also rewarding. At the moment, he is working on a very important project. The team is developing a new mobile application. This week is particularly busy because they are preparing for the initial launch. He is not taking many breaks these days because the deadline is approaching. Alex is an experienced developer. He has worked in the tech industry for over ten years. He has managed several successful projects in his career. He has never missed a deadline, which is something he is very proud of. Just this morning, he has fixed a critical bug that was causing problems. The current project is quite demanding. Alex and his team have been working on this application for over six months now. He has been collaborating closely with the design team to ensure the user interface is intuitive. Lately, he has been feeling a bit tired because he has been putting in a lot of extra hours. He knows that the hard work will be worth it. The company depends on this launch. Have you ever worked on such a high-pressure project? Alex believes that communication is key. He always makes sure everyone on his team understands the goals. While he is focusing on the technical details, his manager is handling the marketing strategy. They both believe the new app will be a great success.`;
+
+        const STORAGE_PREFIX = 'inglesipa_aula39_';
+        let allDrillAudiosUnlocked = false;
+        let showOnlyPending = false;
+        const checkedDrills = {}; // idx -> boolean (true se acertou)
+
+        // =========================================================================
+        // 2. RENDERIZAÇÃO DOS 104 EXERCÍCIOS INTERATIVOS + GABARITO COM ÁUDIO
+        // =========================================================================
+        function normalizeAns(s) {
+            return String(s || '').trim().toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
+        }
+
+        function renderDrills() {
+            const container = document.getElementById('drillContainer');
+            const answerGrid = document.getElementById('fullAnswerGrid');
+
+            container.innerHTML = drills.map((d, idx) => {
+                let htmlSentence = d.tpl.replace(/\(([^)]+)\)/g, '<span class="verb-hint">($1)</span>');
+                d.answers.forEach((_, bIdx) => {
+                    const inpId = `d39_${idx}_${bIdx}`;
+                    htmlSentence = htmlSentence.replace(`{{${bIdx}}}`, `<input type="text" id="${inpId}" class="drill-input" data-drill="${idx}" data-blank="${bIdx}" placeholder="..." autocomplete="off" spellcheck="false">`);
+                });
+
+                const searchData = `#${idx + 1} ${d.full} ${d.displayAns}`.toLowerCase().replace(/"/g, '&quot;');
+                return `
+                <div class="drill-item" id="drillItem_${idx}" data-search="${searchData}">
+                    <div class="drill-top">
+                        <div class="drill-sentence">
+                            <span class="num-badge">#${idx + 1}</span>
+                            ${htmlSentence}
+                        </div>
+                        <div class="drill-actions">
+                            <button class="mini-check-btn" onclick="checkSingleDrill(${idx})" title="Corrigir e revelar a resposta da frase #${idx + 1}">✓ Verificar</button>
+                            <button class="mini-audio-btn locked" id="daudio_${idx}" onclick="playDrillAudio(${idx})" disabled title="O áudio da frase completa é liberado ao verificar">🔒 Áudio</button>
+                        </div>
+                    </div>
+                    <div class="drill-feedback" id="dfb_${idx}"></div>
+                </div>`;
+            }).join('');
+
+            answerGrid.innerHTML = drills.map((d, idx) => `
+                <div class="answer-card">
+                    <div class="answer-card-text">
+                        <strong>${idx + 1}.</strong> <span style="color:#1d4ed8; font-weight:700;">${d.displayAns}</span>
+                        <div style="font-size:0.79rem; color:#475569; font-style:italic; margin-top:2px;">${d.full}</div>
+                    </div>
+                    <button class="audio-btn-inline" onclick="playDrillAudio(${idx})" title="Ouvir frase #${idx + 1}">🔊</button>
+                </div>
+            `).join('');
+        }
+
+        function unlockDrillAudio(idx) {
+            const btn = document.getElementById(`daudio_${idx}`);
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('locked');
+                btn.textContent = '🔊 Ouvir';
+            }
+        }
+
+        function unlockAllDrillAudios() {
+            allDrillAudiosUnlocked = true;
+            drills.forEach((_, idx) => unlockDrillAudio(idx));
+            showToast('🔓 Áudios liberados para todas as 104 frases!');
+        }
+
+        function checkSingleDrill(idx, silent = false) {
+            const d = drills[idx];
+            const itemEl = document.getElementById(`drillItem_${idx}`);
+            const fbEl = document.getElementById(`dfb_${idx}`);
+
+            let allCorrect = true;
+            let anyFilled = false;
+
+            d.answers.forEach((acceptedList, bIdx) => {
+                const inp = document.getElementById(`d39_${idx}_${bIdx}`);
+                const val = normalizeAns(inp.value);
+                if (val.length > 0) anyFilled = true;
+
+                const isMatch = acceptedList.some(a => normalizeAns(a) === val);
+                inp.classList.remove('correct-inp', 'wrong-inp');
+                if (isMatch) {
+                    inp.classList.add('correct-inp');
+                } else {
+                    allCorrect = false;
+                    inp.classList.add('wrong-inp');
+                }
+            });
+
+            if (silent && !anyFilled) {
+                d.answers.forEach((_, bIdx) => {
+                    document.getElementById(`d39_${idx}_${bIdx}`).classList.remove('correct-inp', 'wrong-inp');
+                });
+                return;
+            }
+
+            itemEl.classList.remove('is-correct', 'is-wrong');
+            checkedDrills[idx] = allCorrect;
+            unlockDrillAudio(idx);
+
+            if (allCorrect) {
+                itemEl.classList.add('is-correct');
+                fbEl.innerHTML = `✅ <strong>Correto!</strong> Frase completa: <em>"${d.full}"</em>`;
+                fbEl.style.borderLeftColor = '#16a34a';
+                fbEl.style.color = '#14532d';
+            } else {
+                itemEl.classList.add('is-wrong');
+                fbEl.innerHTML = `❌ <strong>Resposta esperada:</strong> <strong style="color:#1d4ed8;">${d.displayAns}</strong> — <em>"${d.full}"</em>`;
+                fbEl.style.borderLeftColor = '#dc2626';
+                fbEl.style.color = '#7f1d1d';
+            }
+            fbEl.classList.add('show');
+
+            if (!silent) {
+                updateDrillScore();
+                syncSvgSize();
+            }
+        }
+
+        function checkAllDrills() {
+            let checkedCount = 0;
+            drills.forEach((d, idx) => {
+                const anyFilled = d.answers.some((_, bIdx) => {
+                    const el = document.getElementById(`d39_${idx}_${bIdx}`);
+                    return el && el.value.trim().length > 0;
+                });
+                if (anyFilled) {
+                    checkSingleDrill(idx, true);
+                    checkedCount++;
+                }
+            });
+            updateDrillScore();
+            syncSvgSize();
+            if (checkedCount === 0) {
+                showToast('Digite pelo menos uma resposta nas lacunas para corrigir!');
+            } else {
+                showToast(`✅ ${checkedCount} frases preenchidas foram corrigidas e seus áudios foram liberados!`);
+            }
+        }
+
+        function updateDrillScore() {
+            let filled = 0;
+            let hits = 0;
+            drills.forEach((d, idx) => {
+                const hasVal = d.answers.some((_, bIdx) => {
+                    const el = document.getElementById(`d39_${idx}_${bIdx}`);
+                    return el && el.value.trim().length > 0;
+                });
+                if (hasVal) filled++;
+                if (checkedDrills[idx] === true) hits++;
+            });
+            const scoreEl = document.getElementById('drillScore');
+            if (scoreEl) {
+                scoreEl.textContent = `Preenchidas: ${filled}/${drills.length} · Corretas: ${hits}`;
+            }
+        }
+
+        function filterDrills() {
+            const q = document.getElementById('drillSearch').value.toLowerCase();
+            drills.forEach((_, idx) => {
+                const item = document.getElementById(`drillItem_${idx}`);
+                const matchesSearch = item.getAttribute('data-search').includes(q);
+                const matchesPending = !showOnlyPending || checkedDrills[idx] !== true;
+                item.style.display = (matchesSearch && matchesPending) ? '' : 'none';
+            });
+            syncSvgSize();
+        }
+
+        function toggleOnlyPending() {
+            showOnlyPending = !showOnlyPending;
+            filterDrills();
+            showToast(showOnlyPending ? '🔎 Exibindo apenas frases ainda não acertadas.' : '📋 Exibindo todas as 104 frases.');
+        }
+
+        // =========================================================================
+        // 3. SISTEMA AVANÇADO DE DESENHO, FORMAS, CARIMBOS E TRAVA REAL DE TELA
+        // =========================================================================
+        const DRAWINGS_KEY = 'drawings_v2';
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const drawLayer = document.getElementById('drawLayer');
+        const lessonBook = document.getElementById('lessonBook');
+
+        let penDockOpen = false;
+        let currentTool = 'pen'; // pen | highlighter | rect | ellipse | arrow | stamp-question | stamp-x | stamp-check | eraser
+        let currentColor = '#e11d48';
+        let currentPenSize = 4;
+        let strokesHidden = false;
+        let strokes = [];
+        let isDrawing = false;
+        let isErasing = false;
+        let activeStroke = null;
+        let activeEl = null;
+
+        // BLOQUEIO TOTAL DE ROLAGEM NO CELULAR / TABLET / DESKTOP QUANDO A CANETA ESTIVER ATIVA
+        function preventTouchScroll(e) {
+            if (!penDockOpen) return;
+            if (e.target && (e.target.closest('#penDock') || e.target.closest('#penFab'))) {
+                return;
+            }
+            e.preventDefault();
+        }
+
+        function preventWheelScroll(e) {
+            if (!penDockOpen) return;
+            e.preventDefault();
+        }
+
+        document.addEventListener('touchmove', preventTouchScroll, { passive: false });
+        document.addEventListener('wheel', preventWheelScroll, { passive: false });
+
+        // Atalho seguro no teclado (apenas ESC para destravar a tela sem conflitar com letras)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && penDockOpen) {
+                closePenDock();
+                showToast('🔓 Tela destravada para leitura e rolagem!');
+            }
+        });
+
+        function syncSvgSize() {
+            if (!lessonBook || !drawLayer) return;
+            const w = lessonBook.clientWidth;
+            const h = lessonBook.scrollHeight;
+            drawLayer.setAttribute('width', w);
+            drawLayer.setAttribute('height', h);
+            drawLayer.style.height = h + 'px';
+        }
+
+        function buildSmoothPath(points) {
+            if (!points || points.length === 0) return '';
+            if (points.length === 1) {
+                const [x, y] = points[0];
+                return `M ${x} ${y} L ${x + 0.1} ${y + 0.1}`;
+            }
+            let d = `M ${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
+            for (let i = 1; i < points.length - 1; i++) {
+                const midX = ((points[i][0] + points[i + 1][0]) / 2).toFixed(1);
+                const midY = ((points[i][1] + points[i + 1][1]) / 2).toFixed(1);
+                d += ` Q ${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}, ${midX} ${midY}`;
+            }
+            const last = points[points.length - 1];
+            d += ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+            return d;
+        }
+
+        function createSvgElementForStroke(s) {
+            if (s.tool === 'pen' || s.tool === 'highlighter') {
+                const path = document.createElementNS(svgNS, 'path');
+                path.setAttribute('d', buildSmoothPath(s.points));
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', s.color);
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                if (s.tool === 'highlighter') {
+                    path.setAttribute('stroke-width', s.width * 4.5);
+                    path.setAttribute('stroke-opacity', '0.36');
+                    path.classList.add('stroke-highlighter');
+                } else {
+                    path.setAttribute('stroke-width', s.width);
+                    path.setAttribute('stroke-opacity', '0.94');
+                }
+                return path;
+            }
+
+            if (s.tool === 'rect') {
+                const rect = document.createElementNS(svgNS, 'rect');
+                const x = Math.min(s.x1, s.x2);
+                const y = Math.min(s.y1, s.y2);
+                const w = Math.abs(s.x2 - s.x1);
+                const h = Math.abs(s.y2 - s.y1);
+                rect.setAttribute('x', x.toFixed(1));
+                rect.setAttribute('y', y.toFixed(1));
+                rect.setAttribute('width', w.toFixed(1));
+                rect.setAttribute('height', h.toFixed(1));
+                rect.setAttribute('rx', '4');
+                rect.setAttribute('fill', 'none');
+                rect.setAttribute('stroke', s.color);
+                rect.setAttribute('stroke-width', Math.max(2, s.width * 0.78));
+                rect.setAttribute('stroke-opacity', '0.94');
+                return rect;
+            }
+
+            if (s.tool === 'ellipse') {
+                const el = document.createElementNS(svgNS, 'ellipse');
+                const cx = (s.x1 + s.x2) / 2;
+                const cy = (s.y1 + s.y2) / 2;
+                const rx = Math.abs(s.x2 - s.x1) / 2;
+                const ry = Math.abs(s.y2 - s.y1) / 2;
+                el.setAttribute('cx', cx.toFixed(1));
+                el.setAttribute('cy', cy.toFixed(1));
+                el.setAttribute('rx', rx.toFixed(1));
+                el.setAttribute('ry', ry.toFixed(1));
+                el.setAttribute('fill', 'none');
+                el.setAttribute('stroke', s.color);
+                el.setAttribute('stroke-width', Math.max(2, s.width * 0.78));
+                el.setAttribute('stroke-opacity', '0.94');
+                return el;
+            }
+
+            if (s.tool === 'arrow') {
+                const g = document.createElementNS(svgNS, 'g');
+                const strokeW = Math.max(2, s.width * 0.65);
+
+                const line = document.createElementNS(svgNS, 'line');
+                line.setAttribute('x1', s.x1.toFixed(1));
+                line.setAttribute('y1', s.y1.toFixed(1));
+                line.setAttribute('x2', s.x2.toFixed(1));
+                line.setAttribute('y2', s.y2.toFixed(1));
+                line.setAttribute('stroke', s.color);
+                line.setAttribute('stroke-width', strokeW);
+                line.setAttribute('stroke-linecap', 'round');
+                g.appendChild(line);
+
+                const angle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+                const headLen = 10 + s.width * 1.3;
+                const spread = Math.PI / 6.5;
+
+                const hx1 = s.x2 - headLen * Math.cos(angle - spread);
+                const hy1 = s.y2 - headLen * Math.sin(angle - spread);
+                const hx2 = s.x2 - headLen * Math.cos(angle + spread);
+                const hy2 = s.y2 - headLen * Math.sin(angle + spread);
+
+                const head = document.createElementNS(svgNS, 'path');
+                head.setAttribute('d', `M ${hx1.toFixed(1)} ${hy1.toFixed(1)} L ${s.x2.toFixed(1)} ${s.y2.toFixed(1)} L ${hx2.toFixed(1)} ${hy2.toFixed(1)}`);
+                head.setAttribute('fill', 'none');
+                head.setAttribute('stroke', s.color);
+                head.setAttribute('stroke-width', strokeW);
+                head.setAttribute('stroke-linecap', 'round');
+                head.setAttribute('stroke-linejoin', 'round');
+                g.appendChild(head);
+                return g;
+            }
+
+            if (s.tool === 'stamp-question' || s.tool === 'stamp-x' || s.tool === 'stamp-check') {
+                const g = document.createElementNS(svgNS, 'g');
+                const cx = s.x;
+                const cy = s.y;
+                const sz = s.size || 24;
+                const sw = Math.max(2.6, s.width * 0.85);
+
+                if (s.tool === 'stamp-check') {
+                    const p = document.createElementNS(svgNS, 'path');
+                    p.setAttribute('d', `M ${(cx - 0.55 * sz).toFixed(1)} ${(cy + 0.04 * sz).toFixed(1)} L ${(cx - 0.14 * sz).toFixed(1)} ${(cy + 0.45 * sz).toFixed(1)} L ${(cx + 0.58 * sz).toFixed(1)} ${(cy - 0.45 * sz).toFixed(1)}`);
+                    p.setAttribute('fill', 'none');
+                    p.setAttribute('stroke', s.color);
+                    p.setAttribute('stroke-width', sw);
+                    p.setAttribute('stroke-linecap', 'round');
+                    p.setAttribute('stroke-linejoin', 'round');
+                    g.appendChild(p);
+                } else if (s.tool === 'stamp-x') {
+                    const p = document.createElementNS(svgNS, 'path');
+                    p.setAttribute('d', `M ${(cx - 0.44 * sz).toFixed(1)} ${(cy - 0.44 * sz).toFixed(1)} L ${(cx + 0.44 * sz).toFixed(1)} ${(cy + 0.44 * sz).toFixed(1)} M ${(cx + 0.44 * sz).toFixed(1)} ${(cy - 0.44 * sz).toFixed(1)} L ${(cx - 0.44 * sz).toFixed(1)} ${(cy + 0.44 * sz).toFixed(1)}`);
+                    p.setAttribute('fill', 'none');
+                    p.setAttribute('stroke', s.color);
+                    p.setAttribute('stroke-width', sw);
+                    p.setAttribute('stroke-linecap', 'round');
+                    g.appendChild(p);
+                } else if (s.tool === 'stamp-question') {
+                    const curve = document.createElementNS(svgNS, 'path');
+                    curve.setAttribute('d', `M ${(cx - 0.28 * sz).toFixed(1)} ${(cy - 0.24 * sz).toFixed(1)} C ${(cx - 0.28 * sz).toFixed(1)} ${(cy - 0.62 * sz).toFixed(1)}, ${(cx + 0.34 * sz).toFixed(1)} ${(cy - 0.62 * sz).toFixed(1)}, ${(cx + 0.34 * sz).toFixed(1)} ${(cy - 0.24 * sz).toFixed(1)} C ${(cx + 0.34 * sz).toFixed(1)} ${(cy - 0.02 * sz).toFixed(1)}, ${cx.toFixed(1)} ${(cy + 0.02 * sz).toFixed(1)}, ${cx.toFixed(1)} ${(cy + 0.2 * sz).toFixed(1)}`);
+                    curve.setAttribute('fill', 'none');
+                    curve.setAttribute('stroke', s.color);
+                    curve.setAttribute('stroke-width', sw);
+                    curve.setAttribute('stroke-linecap', 'round');
+                    g.appendChild(curve);
+
+                    const dot = document.createElementNS(svgNS, 'circle');
+                    dot.setAttribute('cx', cx.toFixed(1));
+                    dot.setAttribute('cy', (cy + 0.46 * sz).toFixed(1));
+                    dot.setAttribute('r', Math.max(2, sw * 0.62).toFixed(1));
+                    dot.setAttribute('fill', s.color);
+                    g.appendChild(dot);
+                }
+                return g;
+            }
+            return null;
+        }
+
+        function renderAllStrokes() {
+            drawLayer.innerHTML = '';
+            strokes.forEach(s => {
+                const el = createSvgElementForStroke(s);
+                if (el) drawLayer.appendChild(el);
+            });
+            updateNotesSummary();
+        }
+
+        function saveStrokes() {
+            try {
+                const compact = strokes.map(s => {
+                    if (s.tool === 'pen' || s.tool === 'highlighter') {
+                        return {
+                            id: s.id, tool: s.tool, color: s.color, width: s.width,
+                            points: s.points.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10])
+                        };
+                    }
+                    if (s.tool === 'rect' || s.tool === 'ellipse' || s.tool === 'arrow') {
+                        return {
+                            id: s.id, tool: s.tool, color: s.color, width: s.width,
+                            x1: Math.round(s.x1 * 10) / 10, y1: Math.round(s.y1 * 10) / 10,
+                            x2: Math.round(s.x2 * 10) / 10, y2: Math.round(s.y2 * 10) / 10
+                        };
+                    }
+                    return {
+                        id: s.id, tool: s.tool, color: s.color, width: s.width,
+                        x: Math.round(s.x * 10) / 10, y: Math.round(s.y * 10) / 10, size: s.size
+                    };
+                });
+                window.localStorage.setItem(STORAGE_PREFIX + DRAWINGS_KEY, JSON.stringify(compact));
+            } catch (e) {
+                console.warn('Não foi possível salvar os desenhos no localStorage:', e);
+            }
+            updateNotesSummary();
+        }
+
+        function loadStrokes() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_PREFIX + DRAWINGS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        strokes = parsed;
+                        renderAllStrokes();
+                    }
+                }
+            } catch (e) {
+                strokes = [];
+            }
+        }
+
+        function getRelativePoint(e) {
+            const rect = lessonBook.getBoundingClientRect();
+            return [e.clientX - rect.left, e.clientY - rect.top];
+        }
+
+        function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+            let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+            t = Math.max(0, Math.min(1, t));
+            return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
+        function isPointHittingStroke(x, y, s) {
+            const tol = 18;
+            if (s.tool === 'pen' || s.tool === 'highlighter') {
+                const r = s.tool === 'highlighter' ? Math.max(tol, s.width * 2.5) : tol;
+                for (let i = 0; i < s.points.length; i++) {
+                    if (Math.hypot(s.points[i][0] - x, s.points[i][1] - y) <= r) return true;
+                }
+                return false;
+            }
+            if (s.tool === 'rect') {
+                const minX = Math.min(s.x1, s.x2), maxX = Math.max(s.x1, s.x2);
+                const minY = Math.min(s.y1, s.y2), maxY = Math.max(s.y1, s.y2);
+                return (
+                    pointToSegmentDist(x, y, minX, minY, maxX, minY) <= tol ||
+                    pointToSegmentDist(x, y, maxX, minY, maxX, maxY) <= tol ||
+                    pointToSegmentDist(x, y, maxX, maxY, minX, maxY) <= tol ||
+                    pointToSegmentDist(x, y, minX, maxY, minX, minY) <= tol
+                );
+            }
+            if (s.tool === 'ellipse') {
+                const cx = (s.x1 + s.x2) / 2, cy = (s.y1 + s.y2) / 2;
+                const rx = Math.max(4, Math.abs(s.x2 - s.x1) / 2);
+                const ry = Math.max(4, Math.abs(s.y2 - s.y1) / 2);
+                for (let a = 0; a < 36; a++) {
+                    const rad = (a / 36) * Math.PI * 2;
+                    const ex = cx + rx * Math.cos(rad);
+                    const ey = cy + ry * Math.sin(rad);
+                    if (Math.hypot(ex - x, ey - y) <= tol) return true;
+                }
+                return false;
+            }
+            if (s.tool === 'arrow') {
+                return pointToSegmentDist(x, y, s.x1, s.y1, s.x2, s.y2) <= tol;
+            }
+            if (s.tool.startsWith('stamp-')) {
+                const hitR = Math.max(22, (s.size || 24) * 0.85);
+                return Math.hypot(s.x - x, s.y - y) <= hitR;
+            }
+            return false;
+        }
+
+        function eraseAtPoint(x, y) {
+            const beforeLen = strokes.length;
+            strokes = strokes.filter(s => !isPointHittingStroke(x, y, s));
+            if (strokes.length !== beforeLen) {
+                renderAllStrokes();
+                saveStrokes();
+            }
+        }
+
+        drawLayer.addEventListener('pointerdown', (e) => {
+            if (!penDockOpen) return;
+            if (strokesHidden) toggleDrawingsVisibility();
+            e.preventDefault();
+            try { drawLayer.setPointerCapture(e.pointerId); } catch (err) {}
+            const [x, y] = getRelativePoint(e);
+
+            if (currentTool === 'eraser') {
+                isErasing = true;
+                eraseAtPoint(x, y);
+                return;
+            }
+
+            if (currentTool.startsWith('stamp-')) {
+                const stampSize = currentPenSize <= 2.5 ? 18 : (currentPenSize <= 4 ? 26 : 36);
+                const stamp = {
+                    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    tool: currentTool,
+                    color: currentColor,
+                    width: currentPenSize,
+                    x, y,
+                    size: stampSize
+                };
+                strokes.push(stamp);
+                const el = createSvgElementForStroke(stamp);
+                if (el) drawLayer.appendChild(el);
+                saveStrokes();
+                return;
+            }
+
+            isDrawing = true;
+            const newId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+            if (currentTool === 'pen' || currentTool === 'highlighter') {
+                activeStroke = {
+                    id: newId,
+                    tool: currentTool,
+                    color: currentColor,
+                    width: currentPenSize,
+                    points: [[x, y]]
+                };
+            } else {
+                activeStroke = {
+                    id: newId,
+                    tool: currentTool,
+                    color: currentColor,
+                    width: currentPenSize,
+                    x1: x, y1: y,
+                    x2: x, y2: y
+                };
+            }
+
+            activeEl = createSvgElementForStroke(activeStroke);
+            if (activeEl) drawLayer.appendChild(activeEl);
+        });
+
+        drawLayer.addEventListener('pointermove', (e) => {
+            if (!penDockOpen) return;
+            const [x, y] = getRelativePoint(e);
+
+            if (isErasing && currentTool === 'eraser') {
+                e.preventDefault();
+                eraseAtPoint(x, y);
+                return;
+            }
+
+            if (!isDrawing || !activeStroke || !activeEl) return;
+            e.preventDefault();
+
+            if (activeStroke.tool === 'pen' || activeStroke.tool === 'highlighter') {
+                const pts = activeStroke.points;
+                const prev = pts[pts.length - 1];
+                if ((x - prev[0]) ** 2 + (y - prev[1]) ** 2 >= 9) {
+                    pts.push([x, y]);
+                    activeEl.setAttribute('d', buildSmoothPath(pts));
+                }
+            } else {
+                activeStroke.x2 = x;
+                activeStroke.y2 = y;
+                const updatedEl = createSvgElementForStroke(activeStroke);
+                if (updatedEl) {
+                    drawLayer.replaceChild(updatedEl, activeEl);
+                    activeEl = updatedEl;
+                }
+            }
+        });
+
+        function finishPointerAction() {
+            if (isErasing) {
+                isErasing = false;
+                return;
+            }
+            if (!isDrawing || !activeStroke) return;
+            isDrawing = false;
+
+            if (activeStroke.tool === 'rect' || activeStroke.tool === 'ellipse' || activeStroke.tool === 'arrow') {
+                const dist = Math.hypot(activeStroke.x2 - activeStroke.x1, activeStroke.y2 - activeStroke.y1);
+                if (dist < 6) {
+                    if (activeEl && activeEl.parentNode) activeEl.parentNode.removeChild(activeEl);
+                    activeStroke = null;
+                    activeEl = null;
+                    return;
+                }
+            }
+
+            strokes.push(activeStroke);
+            activeStroke = null;
+            activeEl = null;
+            saveStrokes();
+        }
+
+        drawLayer.addEventListener('pointerup', finishPointerAction);
+        drawLayer.addEventListener('pointercancel', finishPointerAction);
+
+        function togglePenMode() {
+            if (penDockOpen) {
+                closePenDock();
+            } else {
+                openPenDock('pen');
+            }
+        }
+
+        function openPenDock(initialTool) {
+            syncSvgSize();
+            penDockOpen = true;
+            document.documentElement.classList.add('drawing-locked');
+            document.body.classList.add('drawing-locked');
+            document.getElementById('penDock').classList.add('open');
+
+            const fab = document.getElementById('penFab');
+            fab.classList.add('is-locked-mode');
+            fab.innerHTML = '🔓 Destravar Tela';
+
+            setDrawTool(initialTool || 'pen');
+            if (initialTool === 'highlighter') {
+                const yellowSwatch = document.querySelector('.color-swatch[data-color="#facc15"]');
+                if (yellowSwatch) setDrawColor('#facc15', yellowSwatch);
+            }
+        }
+
+        function closePenDock() {
+            penDockOpen = false;
+            isDrawing = false;
+            isErasing = false;
+            document.documentElement.classList.remove('drawing-locked');
+            document.body.classList.remove('drawing-locked');
+            drawLayer.classList.remove('active-pen', 'active-stamp', 'active-eraser');
+            document.getElementById('penDock').classList.remove('open');
+
+            const fab = document.getElementById('penFab');
+            fab.classList.remove('is-locked-mode');
+            fab.innerHTML = '✏️ Caneta / Formas';
+
+            hideClearDrawConfirm();
+        }
+
+        function setDrawTool(tool) {
+            currentTool = tool;
+            const allToolIds = ['pen', 'highlighter', 'rect', 'ellipse', 'arrow', 'stamp-question', 'stamp-x', 'stamp-check', 'eraser'];
+            allToolIds.forEach(id => {
+                const b = document.getElementById('tool-' + id);
+                if (b) b.className = 'dock-btn';
+            });
+
+            drawLayer.classList.remove('active-pen', 'active-stamp', 'active-eraser');
+            const banner = document.getElementById('penModeBanner');
+            const activeBtn = document.getElementById('tool-' + tool);
+
+            if (tool === 'pen') {
+                if (activeBtn) activeBtn.classList.add('active');
+                drawLayer.classList.add('active-pen');
+                banner.textContent = '🔒 Tela TRAVADA (Caneta) — Escreva ou sublinhe livremente sem a tela rolar! Toque em "🔓 Destravar Tela" para rolar.';
+            } else if (tool === 'highlighter') {
+                if (activeBtn) activeBtn.classList.add('active-hl');
+                drawLayer.classList.add('active-pen');
+                banner.textContent = '🔒 Tela TRAVADA (Marca-texto) — Arraste sobre palavras ou regras para destacar sem cobrir o texto.';
+            } else if (tool === 'rect' || tool === 'ellipse' || tool === 'arrow') {
+                if (activeBtn) activeBtn.classList.add('active-shape');
+                drawLayer.classList.add('active-pen');
+                const labelMap = {
+                    rect: 'Retângulo — Toque e arraste para enquadrar uma regra ou frase.',
+                    ellipse: 'Círculo / Oval — Toque e arraste para circular qualquer palavra.',
+                    arrow: 'Seta Fina — Arraste do ponto de origem até a palavra que você quer apontar!'
+                };
+                banner.textContent = '🔒 Tela TRAVADA (' + labelMap[tool] + ')';
+            } else if (tool.startsWith('stamp-')) {
+                if (activeBtn) activeBtn.classList.add('active-stamp');
+                drawLayer.classList.add('active-stamp');
+                const stampNames = {
+                    'stamp-question': 'Interrogação (?)',
+                    'stamp-x': 'Símbolo X (✖️)',
+                    'stamp-check': 'Checkmark Correto (✔️)'
+                };
+                banner.textContent = '🔒 Tela TRAVADA (Carimbo ' + stampNames[tool] + ') — Basta dar 1 toque onde quiser carimbar (mude Fina/Média/Grossa para alterar o tamanho).';
+            } else {
+                if (activeBtn) activeBtn.classList.add('active-er');
+                drawLayer.classList.add('active-eraser');
+                banner.textContent = '🔒 Tela TRAVADA (Borracha) — Toque ou arraste sobre qualquer traço, forma ou carimbo para apagar.';
+            }
+        }
+
+        function setDrawColor(hex, btnEl) {
+            currentColor = hex;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+            if (btnEl) btnEl.classList.add('selected');
+            if (currentTool === 'eraser') setDrawTool('pen');
+        }
+
+        function setPenSize(size, btnEl) {
+            currentPenSize = size;
+            document.querySelectorAll('.size-pill').forEach(p => p.classList.remove('selected'));
+            if (btnEl) btnEl.classList.add('selected');
+        }
+
+        function undoLastStroke() {
+            if (strokes.length === 0) {
+                showToast('Não há nenhuma marcação para desfazer.');
+                return;
+            }
+            strokes.pop();
+            renderAllStrokes();
+            saveStrokes();
+        }
+
+        function toggleDrawingsVisibility() {
+            strokesHidden = !strokesHidden;
+            drawLayer.classList.toggle('hidden-strokes', strokesHidden);
+            const btn = document.getElementById('toggleVisBtn');
+            btn.textContent = strokesHidden ? '👁️ Mostrar' : '👁️ Ocultar';
+        }
+
+        function showClearDrawConfirm() {
+            document.getElementById('clearDrawConfirm').classList.add('show');
+        }
+        function hideClearDrawConfirm() {
+            document.getElementById('clearDrawConfirm').classList.remove('show');
+        }
+        function confirmClearDrawings() {
+            strokes = [];
+            renderAllStrokes();
+            saveStrokes();
+            hideClearDrawConfirm();
+            showToast('🧹 Todas as marcações, formas e carimbos da Aula 39 foram apagados.');
+        }
+
+        // =========================================================================
+        // 4. SISTEMA DE OBSERVAÇÕES E RESPOSTAS AUTO-SALVAS (LOCALSTORAGE + COOKIES)
+        // =========================================================================
+        const saveTimers = {};
+
+        function saveValue(key, val) {
+            const fullKey = STORAGE_PREFIX + key;
+            try {
+                window.localStorage.setItem(fullKey, val);
+            } catch (e) {
+                try {
+                    const encoded = encodeURIComponent(val.slice(0, 1500));
+                    document.cookie = `${fullKey}=${encoded}; max-age=31536000; path=/; SameSite=Lax`;
+                } catch (err) {
+                    console.warn('Armazenamento indisponível:', err);
+                }
+            }
+        }
+
+        function loadValue(key) {
+            const fullKey = STORAGE_PREFIX + key;
+            try {
+                const stored = window.localStorage.getItem(fullKey);
+                if (stored !== null) return stored;
+            } catch (e) {}
+            try {
+                const match = document.cookie.match(new RegExp('(?:^|; )' + fullKey.replace(/[.$?*|{}()[\]\\/+^]/g, '\\$&') + '=([^;]*)'));
+                return match ? decodeURIComponent(match[1]) : '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function deleteValue(key) {
+            const fullKey = STORAGE_PREFIX + key;
+            try { window.localStorage.removeItem(fullKey); } catch (e) {}
+            try { document.cookie = `${fullKey}=; max-age=0; path=/; SameSite=Lax`; } catch (e) {}
+        }
+
+        function syncNoteMirror(textarea) {
+            const id = textarea.id;
+            const mirror = document.getElementById('mirror_' + id);
+            const wrapper = document.querySelector(`[data-obs-wrapper="${id}"]`);
+            const text = textarea.value.trim();
+
+            if (mirror) mirror.textContent = textarea.value;
+            if (wrapper) {
+                if (text.length > 0) {
+                    wrapper.classList.add('has-note');
+                    wrapper.classList.remove('empty-note');
+                } else {
+                    wrapper.classList.remove('has-note');
+                    wrapper.classList.add('empty-note');
+                }
+            }
+        }
+
+        function updateNotesSummary() {
+            const textareas = document.querySelectorAll('.obs-textarea');
+            let filled = 0;
+            textareas.forEach(ta => {
+                if (ta.value.trim().length > 0) filled++;
+            });
+            const el = document.getElementById('notesSummary');
+            if (el) {
+                el.textContent = `Salvo automaticamente (${filled}/${textareas.length} observações · ${strokes.length} marcações)`;
+            }
+        }
+
+        function initPersistentFields() {
+            document.querySelectorAll('.obs-textarea').forEach(ta => {
+                const saved = loadValue(ta.id);
+                if (saved) ta.value = saved;
+                syncNoteMirror(ta);
+
+                ta.addEventListener('input', () => {
+                    saveValue(ta.id, ta.value);
+                    syncNoteMirror(ta);
+                    updateNotesSummary();
+                    syncSvgSize();
+
+                    const badge = document.getElementById('badge_' + ta.id);
+                    if (badge) {
+                        badge.classList.add('visible');
+                        clearTimeout(saveTimers[ta.id]);
+                        saveTimers[ta.id] = setTimeout(() => {
+                            badge.classList.remove('visible');
+                        }, 1800);
+                    }
+                });
+            });
+
+            // Salva automaticamente as respostas das 104 frases (em um único objeto JSON para alta performance!)
+            let savedDrills = {};
+            try {
+                const raw = window.localStorage.getItem(STORAGE_PREFIX + 'drills_v1');
+                if (raw) savedDrills = JSON.parse(raw) || {};
+            } catch (e) { savedDrills = {}; }
+
+            document.querySelectorAll('.drill-input').forEach(inp => {
+                if (savedDrills[inp.id]) inp.value = savedDrills[inp.id];
+                inp.addEventListener('input', () => {
+                    savedDrills[inp.id] = inp.value;
+                    try {
+                        window.localStorage.setItem(STORAGE_PREFIX + 'drills_v1', JSON.stringify(savedDrills));
+                    } catch (e) {}
+                    updateDrillScore();
+                });
+                inp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        checkSingleDrill(Number(inp.getAttribute('data-drill')));
+                    }
+                });
+            });
+
+            loadStrokes();
+            updateNotesSummary();
+            updateDrillScore();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('statusToast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        function printWithNotes() {
+            closePenDock();
+            document.querySelectorAll('.obs-textarea').forEach(syncNoteMirror);
+            syncSvgSize();
+            window.print();
+        }
+
+        function exportNotesTxt() {
+            const lines = [];
+            lines.push('=====================================================');
+            lines.push('MÉTODO IPA - MINHAS ANOTAÇÕES DA AULA 39');
+            lines.push('Tema: Prática Intensiva de Tempos Presentes');
+            lines.push('=====================================================\n');
+
+            let hasAny = false;
+            document.querySelectorAll('.obs-textarea').forEach(ta => {
+                const val = ta.value.trim();
+                if (val) {
+                    hasAny = true;
+                    const secName = ta.getAttribute('data-section-name') || ta.id;
+                    lines.push(`--- ${secName} ---`);
+                    lines.push(val + '\n');
+                }
+            });
+
+            if (!hasAny) {
+                showToast('Você ainda não escreveu nenhuma observação para exportar.');
+                return;
+            }
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'minhas_observacoes_aula39.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('✅ Arquivo "minhas_observacoes_aula39.txt" baixado com sucesso!');
+        }
+
+        function showClearConfirm() {
+            document.getElementById('clearConfirmBox').classList.add('show');
+        }
+        function hideClearConfirm() {
+            document.getElementById('clearConfirmBox').classList.remove('show');
+        }
+
+        function confirmClearAll() {
+            document.querySelectorAll('.obs-textarea').forEach(ta => {
+                ta.value = '';
+                deleteValue(ta.id);
+                syncNoteMirror(ta);
+            });
+            document.querySelectorAll('.drill-input').forEach(inp => {
+                inp.value = '';
+                inp.classList.remove('correct-inp', 'wrong-inp');
+            });
+            document.querySelectorAll('.drill-item').forEach(el => {
+                el.classList.remove('is-correct', 'is-wrong');
+            });
+            document.querySelectorAll('.drill-feedback').forEach(el => {
+                el.classList.remove('show');
+                el.innerHTML = '';
+            });
+            Object.keys(checkedDrills).forEach(k => delete checkedDrills[k]);
+            try { window.localStorage.removeItem(STORAGE_PREFIX + 'drills_v1'); } catch (e) {}
+
+            allDrillAudiosUnlocked = false;
+            drills.forEach((_, idx) => {
+                const btn = document.getElementById(`daudio_${idx}`);
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('locked');
+                    btn.textContent = '🔒 Áudio';
+                }
+            });
+
+            strokes = [];
+            renderAllStrokes();
+            saveStrokes();
+            updateNotesSummary();
+            updateDrillScore();
+            hideClearConfirm();
+            showToast('🗑️ Todas as observações, respostas das 104 frases e marcações da Aula 39 foram limpas.');
+        }
+
+        // =========================================================================
+        // 5. QUIZ INTERATIVO
+        // =========================================================================
+        function checkQuiz(button, isCorrect, qId, explanation) {
+            const parent = button.parentElement;
+            const buttons = parent.querySelectorAll('.quiz-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            const feedback = document.getElementById('feedback-' + qId);
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                feedback.innerHTML = '✅ ' + explanation;
+                feedback.style.background = '#dcfce7';
+                feedback.style.color = '#14532d';
+            } else {
+                button.classList.add('incorrect');
+                buttons.forEach(btn => {
+                    if (btn.getAttribute('onclick').includes('true')) {
+                        btn.classList.add('correct');
+                    }
+                });
+                feedback.innerHTML = '❌ ' + explanation;
+                feedback.style.background = '#fee2e2';
+                feedback.style.color = '#7f1d1d';
+            }
+            syncSvgSize();
+        }
+
+        // =========================================================================
+        // 6. SINTETIZADOR DE VOZ NATIVO (WEB SPEECH API)
+        // =========================================================================
+        let voices = [];
+        let isStoryPlaying = false;
+
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                voices = window.speechSynthesis.getVoices();
+            }
+        }
+        loadVoices();
+        if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getBestVoice() {
+            if (voices.length === 0) loadVoices();
+            return voices.find(v => /^en(-|_)/i.test(v.lang) && /Google|Premium|Samantha|Microsoft|Natural/i.test(v.name))
+                || voices.find(v => v.lang === 'en-US')
+                || voices.find(v => v.lang.startsWith('en'));
+        }
+
+        function resetStoryButton() {
+            isStoryPlaying = false;
+            const btn = document.getElementById('storyAudioBtn');
+            if (btn) {
+                btn.textContent = '🔊 Ouvir Texto Completo';
+                btn.classList.remove('stop');
+            }
+        }
+
+        function playAudio(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('⚠️ Seu navegador não oferece leitura de áudio nativa. Use Chrome, Safari ou Edge.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            resetStoryButton();
+
+            const u = new SpeechSynthesisUtterance(text);
+            u.rate = 0.86;
+            u.pitch = 1;
+            const target = getBestVoice();
+            if (target) {
+                u.voice = target;
+                u.lang = target.lang;
+            } else {
+                u.lang = 'en-US';
+            }
+            window.speechSynthesis.speak(u);
+        }
+
+        function playDrillAudio(idx) {
+            if (drills[idx]) {
+                playAudio(drills[idx].full);
+            }
+        }
+
+        function toggleStoryAudio() {
+            if (!('speechSynthesis' in window)) {
+                showToast('⚠️ Seu navegador não oferece leitura de áudio nativa. Use Chrome, Safari ou Edge.');
+                return;
+            }
+            if (isStoryPlaying) {
+                window.speechSynthesis.cancel();
+                resetStoryButton();
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            isStoryPlaying = true;
+            const btn = document.getElementById('storyAudioBtn');
+            btn.textContent = '⏹ Parar Leitura do Texto';
+            btn.classList.add('stop');
+
+            const u = new SpeechSynthesisUtterance(fullStoryText);
+            u.rate = 0.85;
+            u.pitch = 1;
+            const target = getBestVoice();
+            if (target) {
+                u.voice = target;
+                u.lang = target.lang;
+            } else {
+                u.lang = 'en-US';
+            }
+            u.onend = resetStoryButton;
+            u.onerror = resetStoryButton;
+            window.speechSynthesis.speak(u);
+        }
+
+        // INICIALIZAÇÃO E MONITORAMENTO DE TAMANHO DO LIVRO PARA A CAMADA SVG
+        renderDrills();
+        initPersistentFields();
+        syncSvgSize();
+
+        window.addEventListener('resize', syncSvgSize);
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(() => syncSvgSize());
+            ro.observe(lessonBook);
+        }
+    </script>
+</body>
+</html>
